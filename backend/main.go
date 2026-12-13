@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"slices"
+	"strings"
 	"syscall"
 	"time"
 
@@ -69,7 +70,8 @@ func main() {
 	admin.Register(router, database, GetEnvVar("ADMIN_KEY"))
 
 	// Start Server
-	StartServer(router)
+	// [0.9.6] CORS ครอบ router ทั้งตัว · env ALLOW_ORIGINS คั่นด้วย , (เช่น https://html-classic.itch.zone) · Docs/LOGIN_0_9_6.md ข้อ 4
+	StartServer(handler.CORS(router, strings.Split(GetEnvVar("ALLOW_ORIGINS"), ",")))
 }
 
 func SetupDataBase(client *mongo.Client) *mongo.Database {
