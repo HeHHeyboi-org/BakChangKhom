@@ -68,7 +68,7 @@ func (a Admin) guard(next http.HandlerFunc) http.HandlerFunc {
 
 type playerDoc struct {
 	PlayerId  string    `bson:"player_id"`
-	UserId    string    `bson:"user_id,omitempty"` // ยังไม่มีใน /register (Docs/LOGIN_0_9_6.md ข้อ 3) · ไม่มี = ""
+	UserId    string    `bson:"user_id,omitempty"` // /register เก็บตั้งแต่ 13 ธ.ค. (Docs/LOGIN_0_9_6.md ข้อ 3) · ผู้เล่นเก่า / เกมเวอร์ชันเก่า = ""
 	Guest     bool      `bson:"guest"`
 	FirstSeen time.Time `bson:"first_seen"`
 	LastSeen  time.Time `bson:"last_seen"`

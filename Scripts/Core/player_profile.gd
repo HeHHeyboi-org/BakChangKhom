@@ -9,7 +9,7 @@ signal changed
 
 const PATH := "user://player.cfg"
 ## URL ของ backend (ไม่มี / ท้าย) เช่น "https://bck-xxxx.onrender.com" · ว่าง = ปิดการส่ง · เครื่องทีมตั้งชั่วคราวได้ด้วย env BCK_SERVER
-const SERVER_URL := ""
+const SERVER_URL := "https://bakchangkhom.onrender.com" ## [0.9.6] Render + MongoDB Atlas · Docs/DEPLOY_0_9_6.md
 const ID_MIN := 2
 const ID_MAX := 20
 const CODE_PREFIX := "BCK-"
@@ -222,10 +222,17 @@ static func new_uuid() -> String:
 
 func server_url() -> String:
 	var env := OS.get_environment("BCK_SERVER") if not OS.has_feature("web") else ""
+	if env == "" and _in_test_scene():
+		return "" # [0.9.6] ฉากเทสต์ไม่ยิงเซิร์ฟเวอร์จริง (ตั้ง BCK_SERVER ถ้าจะเทสต์กับเซิร์ฟเวอร์ในเครื่อง)
 	return (env if env != "" else SERVER_URL).trim_suffix("/")
 
 
-## body ของ POST /register (backend: crud/players_dto.go RegisterReqBody · user_id = ฟิลด์ใหม่ที่ backend ต้องเพิ่ม)
+func _in_test_scene() -> bool:
+	var cs := get_tree().current_scene if is_inside_tree() else null
+	return cs != null and cs.scene_file_path.begins_with("res://Test/")
+
+
+## body ของ POST /register (backend: crud/players_dto.go RegisterReqBody)
 func register_body() -> Dictionary:
 	return {
 		"player_id": player_id,

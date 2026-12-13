@@ -63,8 +63,12 @@ New → Web Service → เชื่อม GitHub repo `BakChangKhom`
 3. hurl กับ URL จริง: ไฟล์ใน `api_test/` เขียน `http://localhost:8081` ตายตัว → แทนที่ในสำเนาก่อนรัน (หรือเปลี่ยนเป็น `{{host}}` แล้วรัน `--variable host=https://<URL>`) · **รันกับฐานจริงจะทิ้งผู้เล่น/event ทดสอบไว้** → ลบใน Compass ทีหลัง หรือเทสต์ก่อนเปิดให้คนเล่น
 4. เล่นเวอร์ชันเว็บบน itch (draft) → เปิด `https://<URL>/admin` ใส่ `ADMIN_KEY` → ต้องเห็นผู้เล่น + event
 
-## 7. ยังไม่ได้ทำ (ไม่ขวางการขึ้น แต่ควรทำ)
-- [ ] `/register` รับ `user_id` · `generated` · `dev` (HANDOFF_0_9_6 ข้อ 2) — ไม่ทำ = รหัสเดิมเข้าจากเครื่องอื่นกลายเป็นผู้เล่นใหม่ · แอดมินเห็นรหัสว่าง · **ควรทำก่อนมีผู้เล่นจริง**
+## 7. สถานะ (13 ธ.ค. 2569)
+- [x] ขึ้น Render แล้ว: `https://bakchangkhom.onrender.com` · `api_test/prod_smoke.hurl` ผ่าน 9/9 · ลบข้อมูลเทสต์ใน Atlas แล้ว
+- [x] เกมใส่ `PlayerProfile.SERVER_URL` แล้ว · ฉากใน `res://Test/` ไม่ยิงเซิร์ฟเวอร์จริง (ต้องตั้ง `BCK_SERVER` เอง)
+- [x] `/register` รับ `user_id` · `generated` · `dev` — สมัครใหม่ 201 + `player_id` · รหัสเดิมจากเครื่องอื่น 200 + `player_id` เจ้าของ · สุ่มชน 409 · ยาวเกิน 20 / สั้นกว่า 2 = 400 · index `user_id_unique` (partial) · เทสต์ใน `register.hurl` (17 request)
+- [ ] **ก่อนเปิดให้ผู้ทดสอบเล่น:** เปลี่ยนรหัสผ่าน database user ใน Atlas แล้วแก้ `MONGODB_URI` ใน Render (รหัสเดิมเคยหลุดในรูป)
+- [ ] รันเกมจาก editor = ส่งข้อมูลเข้าเซิร์ฟเวอร์จริงด้วย (`dev` = true เฉพาะเครื่องที่ปลดล็อกรหัสนักพัฒนา) → ทดสอบในเครื่องให้ตั้ง `BCK_SERVER=http://localhost:8081` · หน้าแอดมินยังไม่กรอง `dev` ออก
 - [ ] จำกัดอัตรา (เช่น 60 คำขอ/นาที/IP → 429 · IP จริงอยู่ใน `X-Forwarded-For` เพราะ Render อยู่หลัง proxy)
 - [ ] `GAME_TOKEN` (ทำพร้อมฝั่งเกม · CORS อนุญาต header `X-Game-Token` ไว้แล้ว)
 
