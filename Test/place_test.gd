@@ -21,6 +21,10 @@ func _ready() -> void:
 	# ---- ใครอยู่ที่ไหน
 	var yai := NpcBook.by_id(&"yai")
 	var tea := NpcBook.by_id(&"teacher")
+	# [0.9.8 i] ระหว่างบทสอน (เควสต์หลักยังไม่จบ) ยายอยู่บ้านเสมอ — ฉากบ้านมียายให้คุย
+	EventManager.eventMap[EventManager.EventID.MAIN].isDone = false
+	_check(PlaceBook.place_of(yai, 8 * 60 + 30, 6, 6) == SceneRouter.HOME, "บทสอน: ยายอยู่บ้าน (ไม่ไปวัด)")
+	EventManager.eventMap[EventManager.EventID.MAIN].isDone = true
 	_check(PlaceBook.place_of(yai, 8 * 60 + 30, 6, 6) == SceneRouter.TEMPLE and PlaceBook.place_of(yai, 14 * 60, 6, 6) == SceneRouter.HOME, "ยาย: เช้าไปวัด · บ่ายอยู่บ้าน")
 	_check(PlaceBook.place_of(tea, 9 * 60, 6, 6) == SceneRouter.SCHOOL, "ครูอยู่โรงเรียน")
 	var fai := NpcBook.by_id(&"fai")
@@ -34,6 +38,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check(MapPanel.card_for(SceneRouter.SCHOOL) != null and MapPanel.card_for(SceneRouter.TEMPLE) != null and MapPanel.card_for(SceneRouter.SALA) != null and MapPanel._cards().size() == 8, "แผนที่มี 8 การ์ด (เพิ่มโรงเรียน · วัด · ลานกิจกรรม)")
 	MapPanel.hide()
+	# ---- [0.9.8 i] ตลาด: คนที่แผนที่บอกว่าอยู่ (ลุงอำนวยตอนเช้า · มิ้น) ยืนอยู่ในฉากจริง
+	var expect := PlaceBook.who_at(SceneRouter.MARKET).size()
+	await SceneRouter.go(SceneRouter.MARKET)
+	await get_tree().process_frame
+	var crowd: PlacePeople = null
+	for c in SceneRouter.location_slot.get_children():
+		if not c.is_queued_for_deletion() and c.get_node_or_null(^"People") is PlacePeople:
+			crowd = c.get_node(^"People") as PlacePeople
+	_check(expect >= 1 and crowd != null and crowd.count() == mini(PlaceBook.who_at(SceneRouter.MARKET).size(), crowd.slots.size()), "ตลาดมีคนยืนจริงตามแผนที่ (%d คน)" % (crowd.count() if crowd else -1))
+	await SceneRouter.go(SceneRouter.ROOM)
+	ts.set_clock(9 * 60)
 	# ---- เดินไปวัดเอง = เสียเวลาเท่าไปตลาด · ในฉากมีคน
 	var t0 := ts.current_minute
 	await SceneRouter.go(SceneRouter.TEMPLE)

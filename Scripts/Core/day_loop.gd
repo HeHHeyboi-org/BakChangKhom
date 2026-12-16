@@ -2849,6 +2849,7 @@ func _refresh_place() -> void:
 		for n in slot.get_children():
 			if n is PlaceScene and not n.is_queued_for_deletion():
 				n.refresh()
+	get_tree().call_group(&"place_people", &"refresh") # [0.9.8 i] คนในตลาด/หน้าบ้าน
 
 
 func evening_turns_left() -> int:

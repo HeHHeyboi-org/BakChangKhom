@@ -203,7 +203,7 @@ func _village_props(host: Node) -> void:
 			mark.texture = load("res://Assets/MiniGame/caution.png")
 			mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			mark.size = Vector2(44, 44)
-			mark.position = Vector2(w * 0.5 - 22, -40)
+			mark.position = Vector2(w * 0.5 - 22, -82) # [0.9.8 i] สูงกว่าป้ายชื่อ "· กดคุย" (y −30) ไม่ทับตัวหนังสือ
 			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			b.add_child(mark)
 

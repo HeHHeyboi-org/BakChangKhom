@@ -77,7 +77,7 @@ func refresh(force := false) -> void:
 			continue
 		if int(it.kind) != kind:
 			kind = int(it.kind)
-			%List.add_child(_head("อะไหล่" if it.kind == ItemDef.Kind.PART else "ของสิ้นเปลือง", false))
+			%List.add_child(_head("อะไหล่" if it.kind == ItemDef.Kind.PART else "ของใช้ซ่อม", false))
 		%List.add_child(_row(it, PackedStringArray()))
 	# ตะกร้า + ปุ่มสั่ง
 	var ls := lines()

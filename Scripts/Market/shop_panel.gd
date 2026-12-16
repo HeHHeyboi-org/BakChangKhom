@@ -9,7 +9,11 @@ signal bought(item: ShopItem)
 const SLOT_SCENE := preload("res://Scene/UI/item_slot.tscn")
 
 ## ข้อความตอนแผงยังไม่มีของขาย
-@export_multiline var empty_text := "ยังไม่มีของขายตอนนี้\nเดี๋ยวร้านจะเอาของมาลงเพิ่มในอนาคตนะ"
+@export_multiline var empty_text := "แผงนี้ไม่มีของที่ใช้ซ่อมคอมนะ"
+
+const KINDS := [-1, ItemDef.Kind.PART, ItemDef.Kind.SUPPLY]
+## ข้อความว่างของแผงที่เปิดอยู่ (MarketStall.empty_text · ว่าง = empty_text)
+var _empty_note := ""
 
 @onready var title: Label = %Title
 @onready var money_label: Label = %Money
@@ -43,10 +47,9 @@ func _ready() -> void:
 	buy_button.pressed.connect(func(): buy(_sel, _qty))
 	qty_minus.pressed.connect(func(): _set_qty(_qty - 1))
 	qty_plus.pressed.connect(func(): _set_qty(_qty + 1))
-	var kinds := [-1, ItemDef.Kind.PART, ItemDef.Kind.SUPPLY]
 	for i in tabs.size():
 		tabs[i].toggle_mode = true
-		tabs[i].pressed.connect(_set_filter.bind(kinds[i]))
+		tabs[i].pressed.connect(_set_filter.bind(KINDS[i]))
 	storage_button.pressed.connect(func():
 		if has_node(^"/root/Storage"):
 			get_node(^"/root/Storage").open())
@@ -54,13 +57,15 @@ func _ready() -> void:
 	GameState.money_changed.connect(func(_m, _d): _refresh_if_open())
 
 
-func open(shop_name: String, items: Array[ShopItem], greeting := "") -> void:
+func open(shop_name: String, items: Array[ShopItem], greeting := "", empty_note := "") -> void:
 	_items = items
+	_empty_note = empty_note
 	title.text = shop_name
 	note.text = greeting
 	note.visible = greeting != ""
 	_sel = null
 	_qty = 1
+	_set_tabs()
 	_set_filter(-1)
 	show()
 	_block_storage_button(true)
@@ -95,10 +100,31 @@ func _refresh_if_open() -> void:
 
 func _set_filter(kind: int) -> void:
 	_filter = kind
-	var kinds := [-1, ItemDef.Kind.PART, ItemDef.Kind.SUPPLY]
 	for i in tabs.size():
-		tabs[i].set_pressed_no_signal(kinds[i] == kind)
+		tabs[i].set_pressed_no_signal(KINDS[i] == kind)
 	_fill()
+
+
+## [0.9.8 i · ผู้ใช้ 17 ธ.ค. "ร้านขนมมีแท็บอะไหล่ดูแปลก"] โชว์แท็บเฉพาะประเภทที่แผงนี้ขายจริง
+## ขายประเภทเดียวหรือไม่มีของเลย = ไม่มีแท็บ · แผงไม่มีของ = ซ่อนส่วนรายละเอียด/ปุ่มซื้อ เหลือแค่ "ออกจากร้าน"
+func _set_tabs() -> void:
+	var has := { }
+	for it in _items:
+		if it == null:
+			continue
+		var k := (it as ItemDef).kind if it is ItemDef else ItemDef.Kind.PART
+		if k == ItemDef.Kind.UPGRADE:
+			k = ItemDef.Kind.PART
+		has[k] = true
+	var many := has.size() >= 2
+	for i in tabs.size():
+		tabs[i].visible = many and (KINDS[i] == -1 or has.has(KINDS[i]))
+	var selling := not _items.is_empty()
+	for n in [detail_name, detail_text, total_label, buy_button]:
+		n.visible = selling
+	var line := get_node_or_null(^"Box/Line") as Control
+	if line:
+		line.visible = selling
 
 
 func _shown_items() -> Array[ShopItem]:
@@ -121,7 +147,7 @@ func _fill() -> void:
 	money_label.text = "฿%s" % _comma(GameState.money)
 	storage_info.text = "คลัง %d/%d ช่อง" % [GameState.used_slots(), GameState.storage_slots]
 	var shown := _shown_items()
-	empty.text = empty_text
+	empty.text = _empty_note if _empty_note != "" else empty_text
 	empty.visible = shown.is_empty()
 	scroll.visible = not shown.is_empty()
 	for it in shown:
@@ -196,7 +222,7 @@ func _refresh_detail() -> void:
 			ItemDef.Kind.PART:
 				extra = "อะไหล่ · %s · 1 ชิ้นใช้ 1 ช่องคลัง" % d.condition_text()
 			ItemDef.Kind.SUPPLY:
-				extra = "ของสิ้นเปลือง · แพ็กละ %d ครั้ง · ซ้อนในช่องเดียวได้ (มีอยู่ %d ครั้ง)" % [d.uses, GameState.count_item(d.id)]
+				extra = "ของใช้ซ่อม (ใช้แล้วหมดไป) · แพ็กละ %d ครั้ง · ซ้อนในช่องเดียวได้ (มีอยู่ %d ครั้ง)" % [d.uses, GameState.count_item(d.id)]
 			ItemDef.Kind.UPGRADE:
 				if d.shelf_slots_to > 0:
 					extra = "อัปเกรด · ชั้นวางเครื่องเป็น %d เครื่อง (ตอนนี้ %d) · รับเครื่องไว้ซ่อมได้มากขึ้น" % [d.shelf_slots_to, GameState.shelf_slots]

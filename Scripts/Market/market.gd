@@ -28,6 +28,6 @@ func say(text: String) -> void:
 
 
 ## เปิดหน้าต่างร้านค้าของแผง (เรียกจาก MarketStall)
-func open_shop(shop_name: String, items: Array[ShopItem], greeting := "") -> void:
+func open_shop(shop_name: String, items: Array[ShopItem], greeting := "", empty_note := "") -> void:
 	_say.hide()
-	shop_panel.open(shop_name, items, greeting)
+	shop_panel.open(shop_name, items, greeting, empty_note)

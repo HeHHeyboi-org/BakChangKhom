@@ -221,7 +221,7 @@ theme_override_styles/pressed = SubResource("SB_tab_on")
 theme_override_styles/hover_pressed = SubResource("SB_tab_on")
 theme_override_styles/focus = SubResource("SB_tab")
 toggle_mode = true
-text = "ของสิ้นเปลือง"
+text = "ของใช้ซ่อม"
 
 [node name="Scroll" type="ScrollContainer" parent="Window/Panel/Box"]
 unique_name_in_owner = true

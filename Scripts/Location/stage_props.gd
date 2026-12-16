@@ -47,6 +47,10 @@ const NOTE_SIZE := Vector2(60, 56)
 const SHOP_PC_X := 300.0   # ยืนที่มุมโต๊ะคอมตัว L (ผ่านช่องเดินข้างเคาน์เตอร์)
 const SHOP_SERVE_X := 500.0   # ยืนข้างลูกค้า ไม่โดนลูกค้าบัง
 const WALK_SPEED := 85.0
+## [0.9.8 i] ท่าเดินของขม: โยกกี่องศา · ก้าวเร็วแค่ไหน (เรเดียน/วิ — 1 รอบ sin = 2 ก้าว) · ยกตัวกี่ px ต่อก้าว
+const SWAY_DEG := 3.5
+const STEP_RATE := 9.0
+const STEP_LIFT := 4.0
 ## โชว์ซ้อนกันได้กี่ชิ้นต่อช่อง
 const MAX_COPIES := 3
 
@@ -64,6 +68,7 @@ var _khom_base := Vector3.ZERO
 var _khom_x := 0.0
 var _khom_target := 0.0
 var _market_goal := -1.0
+var _step_t := 0.0
 
 
 func _ready() -> void:
@@ -147,7 +152,8 @@ func _walk_khom(delta: float) -> void:
 	if goal >= 0.0:
 		_khom_target = goal
 	var dx := _khom_target - _khom_x
-	if absf(dx) >= 1.0:
+	var walking := absf(dx) >= 1.0
+	if walking:
 		_khom_x += signf(dx) * minf(absf(dx), WALK_SPEED * delta)
 		_khom.flip_h = dx < 0.0
 	elif mode == Mode.SHOP:
@@ -155,8 +161,17 @@ func _walk_khom(delta: float) -> void:
 			_khom.flip_h = false   # หันหาลูกค้า (ยืนด้านขวาหน้าเคาน์เตอร์)
 		elif is_equal_approx(_khom_x, SHOP_PC_X):
 			_khom.flip_h = true    # หันเข้าโต๊ะคอม
-	# [ผู้ใช้ 16 ธ.ค.] เลื่อนซ้าย-ขวาอย่างเดียว ไม่เด้ง/ไม่เอียง/ไม่ยืดตัว (ยืดแล้วเสื้อดูแปลก)
-	_khom.position = Vector2(_khom_x - _khom.size.x * 0.5, _khom_base.y - _khom.size.y)
+	# [0.9.8 i · ผู้ใช้ 17 ธ.ค.] ตอนเดิน = โยกซ้าย-ขวาเบา ๆ (หมุนรอบปลายเท้า) + ยกตัวนิดหน่อยทุกก้าว
+	#   ไม่ใช้ scale เลย → ชุดไม่ยืด/ไม่หด · หยุดเดินแล้วค่อย ๆ กลับมาตั้งตรง · คนอื่นในฉากไม่ขยับ
+	var lift := 0.0
+	if walking:
+		_step_t += delta * STEP_RATE
+		_khom.rotation = deg_to_rad(SWAY_DEG) * sin(_step_t)
+		lift = absf(sin(_step_t)) * STEP_LIFT
+	else:
+		_step_t = 0.0
+		_khom.rotation = lerpf(_khom.rotation, 0.0, minf(1.0, delta * 10.0))
+	_khom.position = Vector2(_khom_x - _khom.size.x * 0.5, _khom_base.y - _khom.size.y - lift)
 
 
 ## จุดที่ขมควรไป (-1 = อยู่ที่เดิม)

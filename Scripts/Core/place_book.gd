@@ -68,10 +68,16 @@ static func place_of(n: CustomerNPC, minute: int, month: int, chapter: int) -> i
 	if n == null or n.is_group() or AWAY.has(n.id) or not n.unlocked_in(chapter):
 		return -1
 	var dl = Engine.get_main_loop().root.get_node_or_null(^"DayLoop") if Engine.get_main_loop() else null
-	if dl and dl.get(&"door_queue") != null:
+	var shop_on: bool = dl != null and (not dl.has_method(&"_loop_active") or dl._loop_active())
+	# [0.9.8 i · ผู้ใช้ 17 ธ.ค. "อยากให้อยู่จริง ๆ"] ระหว่างเควสต์หลัก (บทสอน) ร้านยังไม่มีลูกค้า · คิวหน้าร้าน: คนแรกยืนในร้าน (StageProps) · ที่เหลือรอหน้าบ้าน
+	if shop_on and dl.get(&"door_queue") != null:
+		var pos := 0
 		for j in dl.door_queue:
-			if j.has("case") and (j["case"] as CustomerCase).customer == n.char_key and not bool(j.get("phone", false)):
-				return SceneRouter.ROOM # กำลังยืนรอที่ร้าน
+			if not j.has("case") or bool(j.get("phone", false)):
+				continue
+			if (j["case"] as CustomerCase).customer == n.char_key:
+				return SceneRouter.ROOM if pos == 0 else SceneRouter.VILLAGE
+			pos += 1
 	# [0.9.8 f] ตอนเย็น/ค่ำ (หลังปิดร้าน) คนส่วนใหญ่กลับบ้าน — เด็กเล่นที่ลานถึง 19:00 · ยายสวดมนต์เย็นที่วัด 19:00–20:00
 	if n.is_student():
 		var econ: EconomyConfig = GameState.economy if GameState.economy else null
@@ -82,6 +88,8 @@ static func place_of(n: CustomerNPC, minute: int, month: int, chapter: int) -> i
 		return SceneRouter.SALA if brk or minute >= after else SceneRouter.SCHOOL
 	match n.id:
 		&"yai":
+			if not shop_on:
+				return SceneRouter.HOME # บทสอนช่วงแรก: ยายรออยู่บ้าน (ฉากบ้านมียายเสมอ)
 			if minute < 10 * 60 or (minute >= 19 * 60 and minute < 20 * 60):
 				return SceneRouter.TEMPLE
 			return SceneRouter.HOME

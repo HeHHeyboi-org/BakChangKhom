@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag.png" id="skin_tag"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_hover.png" id="skin_tag_hover"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_on.png" id="skin_tag_on"]
+[ext_resource type="Script" path="res://Scripts/Location/place_people.gd" id="pp_people"]
 
 [sub_resource type="StyleBoxTexture" id="SB_map"]
 content_margin_left = 14.0
@@ -140,7 +141,7 @@ offset_right = 380.0
 offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
-message = "มาซื้ออะไหล่ไปซ่อมคอมพิวเตอร์ได้ที่นี่"
+message = "อะไหล่คอม สายต่าง ๆ กับของทำความสะอาดเครื่อง มีครบที่นี่"
 items = Array[ExtResource("10_si")]([ExtResource("it_ram_ddr4_8gb_used"), ExtResource("it_ram_ddr4_8gb_new"), ExtResource("it_ram_ddr3_4gb_used"), ExtResource("it_cable_sata"), ExtResource("it_cable_hdmi"), ExtResource("it_mouse_basic"), ExtResource("it_keyboard_basic"), ExtResource("it_cmos_cr2032"), ExtResource("it_fp_switch"), ExtResource("it_fan_cpu"), ExtResource("it_fan_gpu"), ExtResource("it_psu_450w"), ExtResource("it_ipa90"), ExtResource("it_paste_grey"), ExtResource("it_air_can"), ExtResource("it_storage_shelf"), ExtResource("it_storage_drawer"), ExtResource("it_shelf_rack_4"), ExtResource("it_shelf_rack_6")])
 label_text = "ร้านอะไหล่คอมพิวเตอร์"
 
@@ -152,7 +153,7 @@ offset_right = 740.0
 offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
-message = "ขนมหอม ๆ จ้า"
+message = "แม่ค้า: ขนมไทยทำเองทุกเช้าจ้า ฝากไปให้ยายสักห่อไหมขม\nแม่ค้า: ขนมชั้นกับข้าวเหนียวสังขยาเพิ่งออกจากซึ้งเลยจ้า\nแม่ค้า: แผงป้ามีแต่ขนมนะ ถ้าหาอะไหล่คอมไปแผงสีฟ้าข้าง ๆ เลยจ้า"
 label_text = "ร้านขนม"
 
 [node name="StallGrocery" type="TextureButton" parent="."]
@@ -163,9 +164,21 @@ offset_right = 1120.0
 offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
-message = "ของใช้ในบ้าน ยายฝากซื้ออะไรมาที่นี่ได้ (มีน้ำยาถูก ๆ กับเคเบิลไทด้วยนะ)"
+message = "ของใช้ในบ้านจ้า แอลกอฮอล์กับเคเบิลไทก็มี ช่างเอาไปใช้ได้เหมือนกันนะ"
 items = Array[ExtResource("10_si")]([ExtResource("it_alcohol70"), ExtResource("it_cable_tie")])
 label_text = "ร้านของชำ"
+
+[node name="People" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("pp_people")
+place = 4
+slots = Array[Vector3]([Vector3(390, 648, 240), Vector3(762, 648, 240), Vector3(1050, 648, 230)])
 
 [node name="MapPlaceHolder" type="Button" parent="."]
 layout_mode = 0
@@ -298,7 +311,7 @@ theme_override_styles/pressed = SubResource("SB_tab_on")
 theme_override_styles/hover_pressed = SubResource("SB_tab_on")
 theme_override_styles/focus = SubResource("SB_tab")
 toggle_mode = true
-text = "ของสิ้นเปลือง"
+text = "ของใช้ซ่อม"
 
 [node name="StorageInfo" type="Label" parent="ShopPanel/Box/TabRow"]
 unique_name_in_owner = true

@@ -145,6 +145,7 @@ static func make_talkable(b: TextureButton, display: String, new_talk := true) -
 	tag.position = Vector2(b.size.x * 0.5 - 110, -30)
 	tag.visible = false
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.z_index = 5 # [0.9.8 i] อยู่บนหมุด "!" / ฟอง "…" เสมอ
 	b.add_child(tag)
 	if new_talk:
 		var bub := PanelContainer.new()
@@ -190,6 +191,11 @@ func _talk(n: CustomerNPC, b: Control) -> void:
 	_place_bubble.call_deferred(b)
 	_bubble.visible = true
 	_bubble_t = 3.2
+	greet(n, self)
+
+
+## [0.9.8 i] ผลของการคุย (ใช้ร่วมกับ PlacePeople): ทักครั้งแรกของวัน ♥ +1 · จดที่อยู่ประจำลงสมุด
+static func greet(n: CustomerNPC, host: Node) -> void:
 	# ทักครั้งแรกของวัน = ความสนิท +1
 	var st: Dictionary = GameState.event_state
 	var key := "greet_%s" % n.id
@@ -200,7 +206,7 @@ func _talk(n: CustomerNPC, b: Control) -> void:
 		GameState.add_affinity(n.id, GREET_AFFINITY, &"greet")
 	# [0.9.8 f] คุยแล้วรู้ว่าคนนี้มักอยู่ที่ไหน → จดลงสมุดลูกค้า
 	if PlaceBook.learn_habit(n):
-		var dl := get_node_or_null(^"/root/DayLoop")
+		var dl := host.get_node_or_null(^"/root/DayLoop")
 		var toast = dl.get(&"visitor_toast") if dl else null
 		if toast and is_instance_valid(toast):
 			toast.show_message("จดลงสมุดลูกค้าแล้ว", "%s · %s" % [n.display_name, PlaceBook.habit_of(n)])

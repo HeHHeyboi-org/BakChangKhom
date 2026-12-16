@@ -7,6 +7,8 @@ class_name MarketStall extends SceneHotspot
 @export_multiline var message := "ร้านนี้ยังไม่มีของขายนะ"
 ## [10 ต.ค.] ของที่ขาย (ShopItem · Resources/Shop/) — ว่าง = หน้าต่างบอก "ยังไม่มีของขาย จะเพิ่มในอนาคต"
 @export var items: Array[ShopItem] = []
+## [0.9.8 i] ข้อความกลางหน้าต่างเมื่อแผงไม่มีของให้ขมซื้อ (ว่าง = ข้อความกลางของ ShopPanel)
+@export_multiline var empty_text := ""
 
 
 func _ready() -> void:
@@ -19,7 +21,12 @@ func _on_pressed() -> void:
 	if Global.isDialogShown() or Global.isInMinigame():
 		return
 	var m := owner
+	# [0.9.8 i · ผู้ใช้ 17 ธ.ค.] แผงที่ไม่มีของให้ขมซื้อ (ร้านขนม) = แม่ค้าทักแล้วจบ ไม่เปิดหน้าต่างร้านค้าว่าง ๆ
+	if items.is_empty() and m and m.has_method(&"say"):
+		var lines := message.split("\n", false)
+		m.say(lines[randi() % lines.size()] if not lines.is_empty() else empty_text)
+		return
 	if m and m.has_method(&"open_shop"):
-		m.open_shop(label_text, items, message)
+		m.open_shop(label_text, items, message, empty_text)
 	elif m and m.has_method(&"say"):
 		m.say(message)

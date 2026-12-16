@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://wvisrff7ykkt" path="res://Scene/caution_marker.tscn" id="12_vgjmv"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_hover.png" id="skin_btn_hover"]
+[ext_resource type="Script" path="res://Scripts/Location/place_people.gd" id="pp_people"]
 
 [sub_resource type="StyleBoxTexture" id="SB_map"]
 content_margin_left = 14.0
@@ -49,6 +50,18 @@ texture = ExtResource("1_bg")
 expand_mode = 1
 stretch_mode = 6
 metadata/_edit_lock_ = true
+
+[node name="People" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("pp_people")
+place = 5
+slots = Array[Vector3]([Vector3(680, 622, 230), Vector3(560, 630, 230), Vector3(440, 638, 225)])
 
 [node name="MapPlaceHolder" type="Button" parent="." unique_id=1436856254]
 layout_mode = 0
