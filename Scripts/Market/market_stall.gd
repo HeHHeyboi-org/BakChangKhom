@@ -9,6 +9,8 @@ class_name MarketStall extends SceneHotspot
 @export var items: Array[ShopItem] = []
 ## [0.9.8 i] ข้อความกลางหน้าต่างเมื่อแผงไม่มีของให้ขมซื้อ (ว่าง = ข้อความกลางของ ShopPanel)
 @export_multiline var empty_text := ""
+## [0.9.8 i] แผงขนม: ของขาย = ขนมจาก SnackBook (ของฝากให้คนในหมู่บ้าน) · ไม่ต้องใส่ items เอง
+@export var snack_stall := false
 
 
 func _ready() -> void:
@@ -21,6 +23,8 @@ func _on_pressed() -> void:
 	if Global.isDialogShown() or Global.isInMinigame():
 		return
 	var m := owner
+	if snack_stall and items.is_empty():
+		items = SnackBook.items()
 	# [0.9.8 i · ผู้ใช้ 17 ธ.ค.] แผงที่ไม่มีของให้ขมซื้อ (ร้านขนม) = แม่ค้าทักแล้วจบ ไม่เปิดหน้าต่างร้านค้าว่าง ๆ
 	if items.is_empty() and m and m.has_method(&"say"):
 		var lines := message.split("\n", false)

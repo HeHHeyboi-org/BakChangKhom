@@ -8,7 +8,7 @@ extends Control
 ## สถานที่ (SceneRouter.LocationID)
 @export var place := 4
 ## ช่องยืน — ฝั่งขวาของจอ (x > 576) หันหน้าเข้ากลาง
-@export var slots: Array[Vector3] = [Vector3(390, 648, 240), Vector3(762, 648, 240), Vector3(1050, 648, 230)]
+@export var slots: Array[Vector3] = [Vector3(760, 636, 215), Vector3(1060, 640, 210), Vector3(420, 636, 210)]
 
 var _crowd: Control
 var _bubble: PanelContainer
@@ -42,6 +42,8 @@ func refresh() -> void:
 		return
 	for c in _crowd.get_children():
 		c.queue_free()
+	if FirstEvening.active and place == SceneRouter.VILLAGE:
+		return # เย็นวันแรก FirstEvening วาดคนหน้าบ้านเอง (กดทักทายได้)
 	var who := PlaceBook.who_at(place)
 	for i in mini(who.size(), slots.size()):
 		_person(who[i], slots[i])
@@ -87,6 +89,13 @@ func _talk(n: CustomerNPC, b: Control) -> void:
 	_bubble_t = 3.2
 	_place_bubble.call_deferred(b)
 	PlaceScene.greet(n, self)
+	SnackBook.offer(self, n, func(res: Dictionary) -> void:
+		if bool(res.get("ok", false)):
+			_bubble_label.text = "%s: %s" % [n.display_name, res.line]
+			_bubble.visible = true
+			_bubble_t = 3.6
+			_place_bubble.call_deferred(b)
+			SnackBook.toast_result(self, n, res))
 
 
 func _place_bubble(b: Control) -> void:

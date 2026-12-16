@@ -192,10 +192,19 @@ func _talk(n: CustomerNPC, b: Control) -> void:
 	_bubble.visible = true
 	_bubble_t = 3.2
 	greet(n, self)
+	# [0.9.8 i] มีขนมในถุง → ถามว่าจะให้ไหม
+	SnackBook.offer(self, n, func(res: Dictionary) -> void:
+		if bool(res.get("ok", false)):
+			_bubble_label.text = "%s: %s" % [n.display_name, res.line]
+			_bubble.visible = true
+			_bubble_t = 3.6
+			_place_bubble.call_deferred(b)
+			SnackBook.toast_result(self, n, res))
 
 
 ## [0.9.8 i] ผลของการคุย (ใช้ร่วมกับ PlacePeople): ทักครั้งแรกของวัน ♥ +1 · จดที่อยู่ประจำลงสมุด
 static func greet(n: CustomerNPC, host: Node) -> void:
+	count_greet(n)
 	# ทักครั้งแรกของวัน = ความสนิท +1
 	var st: Dictionary = GameState.event_state
 	var key := "greet_%s" % n.id
@@ -210,6 +219,13 @@ static func greet(n: CustomerNPC, host: Node) -> void:
 		var toast = dl.get(&"visitor_toast") if dl else null
 		if toast and is_instance_valid(toast):
 			toast.show_message("จดลงสมุดลูกค้าแล้ว", "%s · %s" % [n.display_name, PlaceBook.habit_of(n)])
+
+
+## [0.9.8 i] นับการทักคนในหมู่บ้าน (ไม่นับยาย) → ความสำเร็จ R01 "เพื่อนบ้านคนแรก"
+static func count_greet(n: CustomerNPC) -> void:
+	if n == null or n.id == &"yai":
+		return
+	GameState.ach_stats["greeted"] = int(GameState.ach_stats.get("greeted", 0)) + 1
 
 
 ## วางฟองคำพูดเหนือหัว (หลังรู้ความสูงจริงของข้อความ)

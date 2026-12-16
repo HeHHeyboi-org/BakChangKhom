@@ -153,7 +153,8 @@ offset_right = 740.0
 offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
-message = "แม่ค้า: ขนมไทยทำเองทุกเช้าจ้า ฝากไปให้ยายสักห่อไหมขม\nแม่ค้า: ขนมชั้นกับข้าวเหนียวสังขยาเพิ่งออกจากซึ้งเลยจ้า\nแม่ค้า: แผงป้ามีแต่ขนมนะ ถ้าหาอะไหล่คอมไปแผงสีฟ้าข้าง ๆ เลยจ้า"
+message = "ขนมทำเองทุกเช้าจ้า ซื้อไปฝากคนในหมู่บ้านก็ได้นะ ใครชอบอะไรลองถามดู"
+snack_stall = true
 label_text = "ร้านขนม"
 
 [node name="StallGrocery" type="TextureButton" parent="."]
@@ -178,7 +179,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("pp_people")
 place = 4
-slots = Array[Vector3]([Vector3(390, 648, 240), Vector3(762, 648, 240), Vector3(1050, 648, 230)])
+slots = Array[Vector3]([Vector3(760, 636, 215), Vector3(1060, 640, 210), Vector3(420, 636, 210)])
 
 [node name="MapPlaceHolder" type="Button" parent="."]
 layout_mode = 0

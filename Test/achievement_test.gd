@@ -45,6 +45,7 @@ func _ready() -> void:
 
 	# C · อ่านค่าจาก GameState: R05 (group_fair_count) · R01/R02 · D04 · B07 · ไม่ง้อคำใบ้
 	GameState.group_fair_count = 5
+	GameState.ach_stats["greeted"] = 1 # [0.9.8 i] R01 = ทักคนในหมู่บ้านคนแรก
 	GameState.npc_affinity[&"amnuay"] = 45
 	for id in [&"min", &"teacher", &"headman", &"fai", &"bew"]:
 		GameState.npc_affinity[id] = 65

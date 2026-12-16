@@ -72,9 +72,10 @@ func refresh() -> void:
 	_bar.value = clampf(float(profit) / target, 0.0, 1.0)
 	_fill.bg_color = reached_color if reached else fill_color
 	var left := ts.days_left_in_month()
-	var tail := "ถึงเป้าแล้ว!" if reached else (("เหลือ %d วัน" % left) if left > 0 else "วันสุดท้าย")
+	# [0.9.8 i] แถบสั้นลงเท่าแถบยศ (250) → ข้อความท้ายสั้นลง · รายละเอียดเต็มอยู่ใน tooltip
+	var tail := "ถึงแล้ว!" if reached else (("%d วัน" % left) if left > 0 else "วันสุดท้าย")
 	_value.text = "%s/%s · %s" % [_baht(profit), _baht(target), tail]
-	tooltip_text = "กำไรเดือนนี้ = รายรับ − รายจ่าย (ไม่นับเงินลงทุน เช่น ชั้นวางของ)\nต้องได้อย่างน้อย %s ภายในสิ้นเดือน (บิลค่าเช่า/ไฟ/น้ำ/เน็ตตัดตอนสิ้นเดือน)" % _baht(target)
+	tooltip_text = ("ถึงเป้าแล้ว!\n" if reached else ("เหลือ %d วันเปิดร้านในเดือนนี้\n" % left if left > 0 else "วันนี้วันสุดท้ายของเดือน\n")) + "กำไรเดือนนี้ = รายรับ − รายจ่าย (ไม่นับเงินลงทุน เช่น ชั้นวางของ)\nต้องได้อย่างน้อย %s ภายในสิ้นเดือน (บิลค่าเช่า/ไฟ/น้ำ/เน็ตตัดตอนสิ้นเดือน)" % _baht(target)
 
 
 ## "฿1,240" · "−฿270"

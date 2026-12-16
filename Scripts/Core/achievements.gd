@@ -150,6 +150,8 @@ func _value(a: Achievement) -> int:
 			return int(st.get(String(a.arg), 0)) if st.get(String(a.arg), 0) is int else (1 if bool(st.get(String(a.arg), false)) else 0)
 		&"rep":
 			return gs.reputation
+		&"ach_stat": # [0.9.8 i] ตัวนับใน GameState.ach_stats (arg = ชื่อ) เช่น ขนม/ของฝาก
+			return int(ach.get(String(a.arg), 0))
 		&"req_good":
 			return gs.request_log.filter(func(r: Dictionary) -> bool: return int(r.get("right", 0)) >= int(r.get("steps", 1))).size()
 		&"on_time":

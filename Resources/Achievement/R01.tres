@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"R01"
 title = "เพื่อนบ้านคนแรก"
-desc = "ลูกค้าคนแรกสนิทถึงขั้นคุ้นเคย"
+desc = "กลับมาบ้านเก่าแล้วทักทายคนในหมู่บ้านเป็นคนแรก"
 category = 2
 hidden = false
-check = &"aff_count"
+check = &"ach_stat"
 target = 1
-arg = &"40"
+arg = &"greeted"

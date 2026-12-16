@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Achievement" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/achievement.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"R12"
+title = "ขาประจำแผงขนม"
+desc = "ซื้อขนมจากตลาดรวม 20 ชิ้น"
+category = 2
+hidden = false
+check = &"ach_stat"
+target = 20
+arg = &"snack_bought"
+reward_text = ""
+skill = "ช่วยเศรษฐกิจในหมู่บ้าน"

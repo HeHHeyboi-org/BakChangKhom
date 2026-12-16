@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Achievement" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/achievement.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"R10"
+title = "ของฝากชิ้นแรก"
+desc = "ให้ขนมคนในหมู่บ้านเป็นครั้งแรก"
+category = 2
+hidden = false
+check = &"ach_stat"
+target = 1
+arg = &"gift_given"
+reward_text = ""
+skill = "ใส่ใจลูกค้านอกเวลางาน"

@@ -120,7 +120,7 @@ horizontal_alignment = 1
 [node name="RankPanel" type="PanelContainer" parent="."]
 theme = ExtResource("card_theme_096")
 offset_top = 90.0
-offset_right = 340.0
+offset_right = 250.0
 offset_bottom = 116.0
 mouse_filter = 2
 tooltip_text = "ยศช่างของขม — ได้ XP จากงานซ่อม ครบเกณฑ์แล้วเลื่อนขั้น"

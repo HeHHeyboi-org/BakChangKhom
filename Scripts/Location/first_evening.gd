@@ -21,6 +21,7 @@ const TRUCK_RECT := Rect2(475, 446, 300, 176) ## บนถนน ไม่บั
 const GREET_AFFINITY := 2
 
 static var active := false
+static var _inst: FirstEvening
 
 var _seen_shop := false
 var _seen_market := false
@@ -43,6 +44,8 @@ static func start(parent: Node) -> FirstEvening:
 func _ready() -> void:
 	layer = 96
 	active = true
+	_inst = self
+	_build_guide()
 	CautionMarker.suppressed = true
 	_refresh_markers.call_deferred() # หลัง EventManager เลื่อนเควสต์ไปขั้นถัดไป
 	_build_panel()
@@ -53,6 +56,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	active = false
+	if _inst == self:
+		_inst = null
 	if is_instance_valid(_tint):
 		_tint.queue_free()
 
@@ -100,6 +105,98 @@ func _update_list() -> void:
 func _process(_d: float) -> void:
 	if _panel and not _leaving:
 		_panel.visible = not DialogScene.visible
+	_update_guide()
+
+
+# ---------------------------------------------------------------- [0.9.8 i · ผู้ใช้ 17 ธ.ค.] สอนไปในตัว: ลูกศรชี้ปุ่มที่ต้องกดต่อ
+## หน้าบ้าน + ยังไม่ดูร้าน = ชี้ป้ายร้าน · ยังไม่ไปตลาด/ร้าน = ชี้ปุ่มแผนที่ (ซ้ายล่าง) · เปิดแผนที่แล้ว map.gd ไฮไลต์การ์ด (map_target)
+var _guide: Control
+var _guide_arrow: Polygon2D
+var _guide_tag: Label
+var _guide_t := 0.0
+var _guide_key := ""
+
+
+func _build_guide() -> void:
+	_guide = Control.new()
+	_guide.name = "Guide"
+	_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guide.visible = false
+	add_child(_guide)
+	var ink := Polygon2D.new()
+	ink.polygon = PackedVector2Array([Vector2(-22, -30), Vector2(22, -30), Vector2(0, 4)])
+	ink.color = Color(0.24, 0.13, 0.05)
+	_guide.add_child(ink)
+	_guide_arrow = Polygon2D.new()
+	_guide_arrow.polygon = PackedVector2Array([Vector2(-15, -26), Vector2(15, -26), Vector2(0, -3)])
+	_guide_arrow.color = Color(1.0, 0.78, 0.2)
+	_guide.add_child(_guide_arrow)
+	_guide_tag = Label.new()
+	_guide_tag.add_theme_font_size_override(&"font_size", 17)
+	_guide_tag.add_theme_color_override(&"font_color", Color(1, 0.97, 0.88))
+	_guide_tag.add_theme_color_override(&"font_outline_color", Color(0.24, 0.13, 0.05))
+	_guide_tag.add_theme_constant_override(&"outline_size", 8)
+	_guide_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_guide_tag.size = Vector2(260, 26)
+	_guide_tag.position = Vector2(-130, -62)
+	_guide_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guide.add_child(_guide_tag)
+
+
+## การ์ดที่ควรไปบนแผนที่ (-1 = ไม่ต้องชี้) — map.gd ใช้ไฮไลต์
+static func map_target() -> int:
+	if _inst == null or _inst._leaving:
+		return -1
+	if not _inst._seen_market:
+		return SceneRouter.MARKET
+	if not _inst._seen_shop:
+		return SceneRouter.ROOM
+	if _inst._greeted.size() < VILLAGERS.size():
+		return SceneRouter.VILLAGE
+	return -1
+
+
+## ปิ๊บพูดบนแผนที่ระหว่างเย็นวันแรก
+static func map_hint() -> String:
+	match map_target():
+		SceneRouter.MARKET:
+			return "ตลาดอยู่ด้านบนตรงที่กระพริบ กดการ์ดตลาดได้เลย (ใช้แผนที่ไปที่ไหนก็ได้ในหมู่บ้าน)"
+		SceneRouter.ROOM:
+			return "ร้านช่างขมอยู่ในรั้วบ้านยายด้านล่าง กดการ์ดที่กระพริบได้เลย"
+		SceneRouter.VILLAGE:
+			return "ยังทักทายคนหน้าบ้านไม่ครบนะ กลับไปหน้าบ้านกัน"
+	return ""
+
+
+func _update_guide() -> void:
+	if _guide == null:
+		return
+	var target: Control = null
+	var text := ""
+	var host := _location_node()
+	var blocked := _leaving or DialogScene.visible or MapPanel.visible or Global.isInMinigame()
+	if host and not blocked:
+		var id := int(SceneRouter.current_id)
+		if id == SceneRouter.VILLAGE and not _seen_shop:
+			target = host.get_node_or_null(^"ShopSign") as Control
+			text = "กดป้ายเพื่อเข้าร้าน"
+		elif not (_seen_market and _seen_shop):
+			for n in [^"MapPlaceHolder", ^"MapButton"]:
+				target = host.get_node_or_null(n) as Control
+				if target:
+					break
+			text = "กดแผนที่เพื่อไปที่อื่น"
+	_guide.visible = target != null and target.is_visible_in_tree()
+	if not _guide.visible:
+		return
+	var r := target.get_global_rect()
+	_guide_t += get_process_delta_time()
+	_guide.position = Vector2(r.get_center().x, r.position.y - 4 + sin(_guide_t * 5.0) * 6.0)
+	_guide_tag.text = text
+	if text != _guide_key: # ชี้เป้าใหม่ → ปิ๊บบอกครั้งเดียว
+		_guide_key = text
+		if text.begins_with("กดแผนที่"):
+			_toast("ปิ๊บ: ใช้แผนที่เดินทางนะ", "ปุ่ม \"แผนที่\" มุมซ้ายล่างอยู่ทุกฉาก · กดแล้วเลือกที่ที่อยากไปได้เลย")
 
 
 func done_count() -> int:
@@ -214,6 +311,7 @@ func _greet(v: Dictionary) -> void:
 	var path := DIALOG % String(v.id)
 	if not EventManager.play_story_dialog("ทักทาย", path, "", ["ขม", v.key]):
 		return
+	PlaceScene.count_greet(NpcBook.by_id(v.id)) # [0.9.8 i] R01 เพื่อนบ้านคนแรก
 	if not _greeted.has(v.id):
 		_greeted[v.id] = true
 		if NpcBook.by_id(v.id) and GameState.has_method(&"add_affinity"):

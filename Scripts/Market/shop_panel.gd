@@ -57,6 +57,25 @@ func _ready() -> void:
 	GameState.money_changed.connect(func(_m, _d): _refresh_if_open())
 
 
+## [0.9.8 i · ผู้ใช้ 17 ธ.ค.] เปิดร้านอยู่ = กดอย่างอื่นในฉากไม่ได้ (แผงข้าง ๆ · คนในตลาด · ปุ่มแผนที่) จนกว่าจะออกจากร้าน
+var _blocker: ColorRect
+
+
+func _show_blocker(on: bool) -> void:
+	if on:
+		if _blocker == null or not is_instance_valid(_blocker):
+			_blocker = ColorRect.new()
+			_blocker.name = "ShopBlocker"
+			_blocker.color = Color(0.08, 0.05, 0.02, 0.35)
+			_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+			_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+			get_parent().add_child(_blocker)
+		get_parent().move_child(_blocker, get_index()) # อยู่ใต้หน้าต่างร้าน · บนทุกอย่างในฉาก
+		_blocker.visible = true
+	elif _blocker and is_instance_valid(_blocker):
+		_blocker.visible = false
+
+
 func open(shop_name: String, items: Array[ShopItem], greeting := "", empty_note := "") -> void:
 	_items = items
 	_empty_note = empty_note
@@ -67,12 +86,14 @@ func open(shop_name: String, items: Array[ShopItem], greeting := "", empty_note 
 	_qty = 1
 	_set_tabs()
 	_set_filter(-1)
+	_show_blocker(true)
 	show()
 	_block_storage_button(true)
 
 
 func close() -> void:
 	hide()
+	_show_blocker(false)
 	_block_storage_button(false)
 
 
@@ -120,6 +141,10 @@ func _set_tabs() -> void:
 	for i in tabs.size():
 		tabs[i].visible = many and (KINDS[i] == -1 or has.has(KINDS[i]))
 	var selling := not _items.is_empty()
+	# [0.9.8 i] แผงที่ไม่มีของเข้าคลัง (แผงขนม) ไม่ต้องโชว์ช่องคลัง
+	var stores := _items.any(func(it: ShopItem) -> bool: return it is ItemDef)
+	storage_info.visible = stores
+	storage_button.visible = stores
 	for n in [detail_name, detail_text, total_label, buy_button]:
 		n.visible = selling
 	var line := get_node_or_null(^"Box/Line") as Control
@@ -170,6 +195,8 @@ func _fill() -> void:
 				tag = "หมด"
 			elif why == "มีแล้ว":
 				tag = "มีแล้ว"
+		if it.has_meta(&"snack"):
+			top = "มีอยู่ %d" % SnackBook.count(it.id)
 		slot.set_item(_as_def(it), top, bottom, tag)
 		slot.pressed.connect(_select.bind(it))
 		if it == _sel:
@@ -204,7 +231,7 @@ func _set_qty(q: int) -> void:
 
 func _refresh_detail() -> void:
 	var has := _sel != null
-	var stackable := has and _sel is ItemDef and (_sel as ItemDef).kind != ItemDef.Kind.UPGRADE
+	var stackable := has and ((_sel is ItemDef and (_sel as ItemDef).kind != ItemDef.Kind.UPGRADE) or _sel.has_meta(&"snack"))
 	qty_minus.visible = stackable
 	qty_plus.visible = stackable
 	qty_label.visible = stackable
@@ -228,6 +255,8 @@ func _refresh_detail() -> void:
 					extra = "อัปเกรด · ชั้นวางเครื่องเป็น %d เครื่อง (ตอนนี้ %d) · รับเครื่องไว้ซ่อมได้มากขึ้น" % [d.shelf_slots_to, GameState.shelf_slots]
 				else:
 					extra = "อัปเกรด · คลังเป็น %d ช่อง (ตอนนี้ %d)" % [d.storage_slots_to, GameState.storage_slots]
+	if _sel.has_meta(&"snack"):
+		extra = "ของฝาก · คุยกับคนในหมู่บ้านแล้วให้ได้ (วันละครั้งต่อคน) ความสนิทเพิ่ม · ถ้าเป็นของที่เขาชอบจะเพิ่มมากกว่า · ในถุงขนมมี %d ชิ้น" % SnackBook.count(_sel.id)
 	detail_name.text = _sel.display_name
 	detail_text.text = "\n".join([_sel.description, extra].filter(func(x): return x != ""))
 	qty_label.text = str(_qty)
@@ -248,6 +277,8 @@ func buy(it: ShopItem, qty := 1) -> bool:
 		if not GameState.can_afford(it.price * qty):
 			return false
 		GameState.add_money(-it.price * qty, &"buy", "%s ×%d" % [it.display_name, qty])
+		if it.has_meta(&"snack"):
+			SnackBook.on_bought(it, qty)
 	bought.emit(it)
 	_fill()
 	return true

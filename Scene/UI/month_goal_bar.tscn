@@ -39,7 +39,7 @@ corner_radius_bottom_left = 6
 [node name="MonthGoalBar" type="PanelContainer"]
 theme = ExtResource("card_theme_096")
 offset_top = 120.0
-offset_right = 340.0
+offset_right = 250.0
 offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("SB_goal")
@@ -47,7 +47,7 @@ script = ExtResource("1_goal")
 
 [node name="Box" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="GoalTitle" type="Label" parent="Box"]
 unique_name_in_owner = true

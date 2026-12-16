@@ -50,7 +50,13 @@ func _refresh() -> void:
 	_show_confirm(false)
 	var here := card_for(cur)
 	here_label.text = "ตอนนี้อยู่: %s" % (here.title if here else "-")
-	speech.text = default_hint
+	speech.text = _hint()
+
+
+## [0.9.8 i] เย็นวันแรก: ปิ๊บบอกว่าควรกดการ์ดไหน (สอนใช้แผนที่ไปในตัว)
+func _hint() -> String:
+	var h := FirstEvening.map_hint() if FirstEvening.active else ""
+	return h if h != "" else default_hint
 
 
 ## [0.9.8 f] ช่วงเย็น: ตลาดวายหลัง market_close_minute · เข้าเมืองไม่ได้
@@ -82,7 +88,7 @@ func _refresh_city() -> void:
 
 func _on_card_hovered(card: MapCard, on: bool) -> void:
 	if not on:
-		speech.text = default_hint
+		speech.text = _hint()
 		return
 	if card.locked:
 		speech.text = "%s — %s" % [card.title, card.locked_text]
@@ -164,6 +170,42 @@ func _refresh_extras() -> void:
 			mk.position = card.position + Vector2(-14, -22)
 			mk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_extras.add_child(mk)
+	_guide_card()
+
+
+## [0.9.8 i] กรอบทองกระพริบรอบการ์ดที่ควรไป (เย็นวันแรก)
+func _guide_card() -> void:
+	if not FirstEvening.active:
+		return
+	var card := card_for(FirstEvening.map_target())
+	if card == null:
+		return
+	var ring := Panel.new()
+	ring.name = "GuideRing"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.85, 0.3, 0.0)
+	sb.border_color = Color(1.0, 0.8, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_corner_radius_all(16)
+	ring.add_theme_stylebox_override(&"panel", sb)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vis := card.size * card.base_scale # การ์ดย่อรอบจุดกลาง (pivot_offset = size/2)
+	ring.position = card.position + (card.size - vis) * 0.5 - Vector2(8, 8)
+	ring.size = vis + Vector2(16, 16)
+	_extras.add_child(ring)
+	var tw := ring.create_tween().set_loops()
+	tw.tween_property(ring, "modulate:a", 0.25, 0.5)
+	tw.tween_property(ring, "modulate:a", 1.0, 0.5)
+	var tag := Label.new()
+	tag.text = "ไปตรงนี้"
+	tag.add_theme_font_size_override(&"font_size", 18)
+	tag.add_theme_color_override(&"font_color", Color(1, 0.97, 0.88))
+	tag.add_theme_color_override(&"font_outline_color", Color(0.24, 0.13, 0.05))
+	tag.add_theme_constant_override(&"outline_size", 8)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_extras.add_child(tag)
+	tag.reset_size()
+	tag.position = Vector2(ring.position.x + ring.size.x * 0.5 - tag.get_combined_minimum_size().x * 0.5, ring.position.y + ring.size.y + 2)
 
 
 func _face(n: CustomerNPC) -> Control:

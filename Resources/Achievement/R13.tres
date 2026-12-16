@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Achievement" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/achievement.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"R13"
+title = "หลานรักยาย"
+desc = "เอาขนมที่ยายชอบไปฝากยาย"
+category = 2
+hidden = true
+check = &"ach_stat"
+target = 1
+arg = &"gift_yai"
+reward_text = ""
+skill = "ดูแลครอบครัว"

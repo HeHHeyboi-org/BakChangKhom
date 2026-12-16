@@ -67,6 +67,18 @@ const AWAY := [&"coworker", &"boss"]
 static func place_of(n: CustomerNPC, minute: int, month: int, chapter: int) -> int:
 	if n == null or n.is_group() or AWAY.has(n.id) or not n.unlocked_in(chapter):
 		return -1
+	# [0.9.8 i · ผู้ใช้ 17 ธ.ค.] เย็นวันแรก (FirstEvening): 3 คนที่มาทักอยู่หน้าบ้าน · ยายอยู่บ้าน · มิ้นช่วยแม่ที่ตลาด · คนอื่นกลับบ้านแล้ว
+	#   (นาฬิกายังเป็นเช้าวันแรก ห้ามใช้ตารางปกติ ไม่งั้นลุงอำนวยโผล่ทั้งตลาดและหน้าบ้าน)
+	if FirstEvening.active:
+		for v in FirstEvening.VILLAGERS:
+			if v.id == n.id:
+				return SceneRouter.VILLAGE
+		match n.id:
+			&"yai":
+				return SceneRouter.HOME
+			&"min":
+				return SceneRouter.MARKET
+		return -1
 	var dl = Engine.get_main_loop().root.get_node_or_null(^"DayLoop") if Engine.get_main_loop() else null
 	var shop_on: bool = dl != null and (not dl.has_method(&"_loop_active") or dl._loop_active())
 	# [0.9.8 i · ผู้ใช้ 17 ธ.ค. "อยากให้อยู่จริง ๆ"] ระหว่างเควสต์หลัก (บทสอน) ร้านยังไม่มีลูกค้า · คิวหน้าร้าน: คนแรกยืนในร้าน (StageProps) · ที่เหลือรอหน้าบ้าน
