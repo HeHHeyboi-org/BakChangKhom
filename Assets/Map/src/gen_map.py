@@ -237,15 +237,13 @@ def market_full():
 
 
 def thumbs():
-    global MARKET_IMG
-    MARKET_IMG = market_full()
-    MARKET_IMG.save(f"{OUT}/bg_market_day.jpg", quality=92)
+    # [0.9.8 f] รูปการ์ดแผนที่ตัดจากฉากที่วาดใหม่ (Assets/Background/src/gen_backgrounds.py) — ไม่สร้าง bg_market_day.jpg ทับแล้ว
     out = {
-        "loc_home": crop_fit("bg_home_inside.jpg", (180, 130, 960, 572)),
-        "loc_village": crop_fit("bg_village_day.jpg", (120, 60, 1000, 559)),
-        "loc_shop": crop_fit("bg_shop_open.jpg", (0, 70, 900, 580)),
-        "loc_city": crop_fit("bg_office_new.jpg", (430, 0, 1152, 409)),
-        "loc_market": MARKET_IMG.crop((120, 160, 1000, 659)).resize((388, 220), Image.LANCZOS),
+        "loc_home": crop_fit("bg_home_inside.jpg", (100, 40, 1050, 579)),
+        "loc_village": crop_fit("bg_village_day.jpg", (60, 40, 1090, 624)),
+        "loc_shop": crop_fit("bg_shop_open.jpg", (40, 30, 1040, 597)),
+        "loc_city": crop_fit("bg_city_day.jpg", (26, 10, 1126, 634)),
+        "loc_market": crop_fit("bg_market_day.jpg", (26, 20, 1126, 644)),
     }
     for k, im in out.items():
         im = ImageEnhance.Color(im).enhance(1.08)

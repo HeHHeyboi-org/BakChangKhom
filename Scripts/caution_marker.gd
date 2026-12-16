@@ -6,6 +6,21 @@ class_name CautionMarker extends Control
 var cur_id: EventManager.EventID = EventManager.EventID.NONE
 signal caution_press(EventID, Event)
 
+## [0.9.8 f] หมุดเควสต์ลอยขึ้นลงเบา ๆ ให้เห็นชัดว่ากดได้ (ภาพใหม่ caution*.png = หมุดทอง "!")
+const BOB_PX := 6.0
+const BOB_SPEED := 3.2
+var _base_y := NAN
+var _t := 0.0
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	if is_nan(_base_y):
+		_base_y = position.y
+	_t += delta
+	position.y = _base_y + sin(_t * BOB_SPEED) * BOB_PX
+
 
 func _enter_tree() -> void:
 	self.visible = false
