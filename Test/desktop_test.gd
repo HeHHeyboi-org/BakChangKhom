@@ -162,7 +162,10 @@ func _ready() -> void:
 	_check(pc is SceneHotspot and room.get_node("Door") is SceneHotspot and room.has_node("Event"), "ร้านฉากใหม่: คอมของขม · ทางออก · จุดเควสต์")
 	_check(SceneRouter.LOCATIONS.has(SceneRouter.VILLAGE) and ResourceLoader.exists(SceneRouter.LOCATIONS[SceneRouter.VILLAGE]), "SceneRouter มีฉากหน้าบ้าน")
 	# [15 พ.ย. 2569] คอมของขมย้ายไปขมOS ชุดใหม่ (DesktopMinigameV2) + แอป "งานซ่อม"
+	var dl_force: bool = DayLoop.force_active
+	DayLoop.force_active = true # [0.9.8 f] ช่วงบทสอน (เควสต์หลักยังไม่จบ) กดคอม = ทำเควสต์แทน ไม่เปิดขมOS
 	var fm: DesktopMinigameV2 = pc.open_pc()
+	DayLoop.force_active = dl_force
 	_check(fm != null and Global.in_minigame, "กดคอมในร้าน → เปิดขมOS (ชุดใหม่)")
 	_check(pc.open_pc() == null, "เปิดซ้ำระหว่างอยู่ในคอมไม่ได้")
 	await _wait(1.2)

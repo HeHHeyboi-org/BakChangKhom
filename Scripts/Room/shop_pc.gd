@@ -35,11 +35,48 @@ func _ready() -> void:
 	super._ready()
 	if not Engine.is_editor_hint():
 		pressed.connect(open_pc)
+		_tutorial_hint.call_deferred()
+
+
+## [0.9.8 f · ผู้ใช้ 16 ธ.ค.] ช่วงบทสอน (เควสต์หลักยังไม่จบ) คอมของขมยังไม่ใช่ของที่ต้องกด
+## — ผู้เล่นใหม่เห็นคอมแล้วกดคอม ไม่ได้กดหมุด "!" · เลยกันไว้: กดคอม = ทำเควสต์แทน (ถ้ามีหมุด) หรือปิ๊บบอกว่ายังไม่ต้องใช้
+func _in_tutorial() -> bool:
+	var dl := get_node_or_null(^"/root/DayLoop")
+	return dl != null and dl.has_method(&"_loop_active") and not dl._loop_active() and not bool(dl.get(&"force_active"))
+
+
+func _quest_marker() -> CautionMarker:
+	for n in get_parent().get_children():
+		if n is CautionMarker and n.visible:
+			return n
+	return null
+
+
+func _pib_says(title: String, body: String) -> void:
+	var dl := get_node_or_null(^"/root/DayLoop")
+	var toast = dl.get(&"visitor_toast") if dl else null
+	if toast and is_instance_valid(toast):
+		toast.show_message(title, body)
+
+
+func _tutorial_hint() -> void:
+	await get_tree().create_timer(0.8).timeout # รอหมุดรับสถานะเควสต์ก่อน
+	if not is_inside_tree() or not _in_tutorial() or Global.isDialogShown():
+		return
+	if _quest_marker():
+		_pib_says("ปิ๊บ: กดหมุด ! สีทองได้เลย", "ทำตามหมุด ! ไปทีละขั้นนะ ของอื่นในร้านค่อยใช้ตอนเปิดร้านแล้ว")
 
 
 ## เปิดขมOS · คืน null ถ้าเปิดไม่ได้ (กำลังมีบท/มินิเกม)
 func open_pc() -> Node:
 	if Global.isDialogShown() or Global.isInMinigame():
+		return null
+	if _in_tutorial():
+		var mk := _quest_marker()
+		if mk:
+			mk._on_pressed() # กดตรงคอม = ทำเควสต์ที่หมุดชี้อยู่
+		else:
+			_pib_says("ปิ๊บ: ยังไม่ต้องเปิดคอมนะ", "ทำตามเควสต์ในกล่องเป้าหมายมุมขวาบนก่อน แล้วค่อยมาใช้คอมของขม")
 		return null
 	var ps := load(DESKTOP_SCENE) as PackedScene
 	if ps == null or task == null:
