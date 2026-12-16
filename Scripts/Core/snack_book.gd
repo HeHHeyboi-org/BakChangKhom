@@ -103,7 +103,7 @@ static func give(n: CustomerNPC, snack: StringName) -> Dictionary:
 	var delta := 0
 	if n.has_affinity or n.is_group():
 		delta = GameState.add_affinity(n.id, FAV_AFF if fav else GIFT_AFF, &"gift")
-	var st := GameState.ach_stats
+	var st: Dictionary = GameState.ach_stats
 	st["gift_given"] = int(st.get("gift_given", 0)) + 1
 	if fav:
 		if not GameState.story_flags.get("snack_fav_people") is Dictionary:

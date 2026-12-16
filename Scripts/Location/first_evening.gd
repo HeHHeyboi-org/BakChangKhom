@@ -174,7 +174,7 @@ func _update_guide() -> void:
 	var target: Control = null
 	var text := ""
 	var host := _location_node()
-	var blocked := _leaving or DialogScene.visible or MapPanel.visible or Global.isInMinigame()
+	var blocked: bool = _leaving or DialogScene.visible or MapPanel.visible or Global.isInMinigame()
 	if host and not blocked:
 		var id := int(SceneRouter.current_id)
 		if id == SceneRouter.VILLAGE and not _seen_shop:

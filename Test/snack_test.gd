@@ -18,10 +18,10 @@ func _ready() -> void:
 	# ---- แผงขนมมีของขาย 5 อย่าง · ซื้อแล้วเข้าถุงขนม ไม่กินช่องคลัง
 	var items := SnackBook.items()
 	_check(items.size() == 5 and items.all(func(it: ShopItem) -> bool: return it.has_meta(&"snack") and it.price > 0), "แผงขนมมีขนม 5 อย่าง")
-	var slots0 := GameState.used_slots()
+	var slots0: int = GameState.used_slots()
 	var khao_ji: ShopItem = items.filter(func(it: ShopItem) -> bool: return it.id == &"khao_ji")[0]
 	var chan: ShopItem = items.filter(func(it: ShopItem) -> bool: return it.id == &"khanom_chan")[0]
-	var money0 := GameState.money
+	var money0: int = GameState.money
 	GameState.add_money(-khao_ji.price * 2, &"buy", "test")
 	SnackBook.on_bought(khao_ji, 2)
 	SnackBook.on_bought(chan, 1)
@@ -29,13 +29,13 @@ func _ready() -> void:
 	_check(GameState.money == money0 - khao_ji.price * 2, "หักเงินตามราคา")
 	# ---- ให้ของที่ชอบ (ลุงอำนวย = ข้าวจี่) = +FAV_AFF · วันเดียวกันให้ซ้ำไม่ได้
 	var am := NpcBook.by_id(&"amnuay")
-	var a0 := GameState.affinity(&"amnuay")
+	var a0: int = GameState.affinity(&"amnuay")
 	var r := SnackBook.give(am, &"khao_ji")
 	_check(bool(r.ok) and bool(r.fav) and GameState.affinity(&"amnuay") > a0 and SnackBook.count(&"khao_ji") == 1, "ให้ข้าวจี่ลุงอำนวย = ของชอบ ♥ +%d" % int(r.delta))
 	_check(not bool(SnackBook.give(am, &"khao_ji").ok) and SnackBook.count(&"khao_ji") == 1, "วันเดียวกันให้ซ้ำไม่ได้ (ขนมไม่หาย)")
 	# ---- ให้ผิดชิ้น = เพิ่มน้อยกว่า + บอกว่าชอบอะไร
 	var hm := NpcBook.by_id(&"headman")
-	var h0 := GameState.affinity(&"headman")
+	var h0: int = GameState.affinity(&"headman")
 	var r2 := SnackBook.give(hm, &"khanom_chan")
 	_check(bool(r2.ok) and not bool(r2.fav) and GameState.affinity(&"headman") - h0 <= SnackBook.GIFT_AFF * 2 and String(r2.line).contains("สังขยา"), "ให้ผิดชิ้น → บอกว่าชอบข้าวเหนียวสังขยา")
 	# ---- วันใหม่ให้ได้อีก · ยาย (ไม่มีค่าความสนิท) ก็รับได้
