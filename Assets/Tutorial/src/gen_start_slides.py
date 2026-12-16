@@ -1,6 +1,7 @@
 # สไลด์สอนเล่นตอนเริ่มเกม (BASIC_START) ชุดใหม่ — ใช้ภาพฉากจริงในเกม (บ้าน · หน้าบ้าน · ร้าน) · [Claude 10 ต.ค. 2569]
 # ผลลัพธ์: tut_new_01…04.png (ไฟล์ใหม่ ไม่ทับ tut_start_0x เดิม)
-# ใช้: python3 gen_start_slides.py <โฟลเดอร์ภาพแคป cap_home/cap_village/cap_shop.png> <โฟลเดอร์ Assets/Tutorial/BasicStart>
+# ใช้: python3 gen_start_slides.py <โฟลเดอร์ภาพแคป cap_home/cap_village/cap_shop/cap_shop2.png> <โฟลเดอร์ Assets/Tutorial/BasicStart>
+# [0.9.8] ภาพแคปชุดใหม่ถ่ายด้วยฉากทดสอบชั่วคราวที่เปิด Home/Village/Room + การ์ดหน้าร้าน (ฉากวาดใหม่ · ร้านมีชีวิต) · เพิ่มสไลด์ 5
 # กรอบ (กระดาษ + แถบหัว) ยกมาจากสไลด์เดิม · ข้อความอยู่ใน Captions ของ Resources/tutorial1.tres (ไม่ฝังในรูป)
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -84,7 +85,7 @@ def badge(d, c, n):
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Fonts/Sarabun-Regular.ttf")
 
 # [0.3.0] ทำเฉพาะสไลด์ที่มีภาพแคปอยู่ · ONLY=3,4 = ทำบางสไลด์
-ONLY = set(os.environ.get("ONLY", "1,2,3,4").split(","))
+ONLY = set(os.environ.get("ONLY", "1,2,3,4,5").split(","))
 
 
 def want(n, cap):
@@ -123,7 +124,7 @@ if want(2, "cap_village.png"):
     paste_shot(b, s, (340, 160))
     d = ImageDraw.Draw(b)
     arrow(d, (282, 375), (380, 375))
-    ex, ey = 340 + int(884 * 760 / 1152), 160 + int(360 * 428 / 648)
+    ex, ey = 340 + int(1012 * 760 / 1152), 160 + int(455 * 428 / 648)   # [0.9.8] ป้ายไปร้านซ่อมคอม
     ring(d, (ex, ey), 34)
     cursor(b, (ex + 8, ey + 14))
     b.convert("RGB").save(os.path.join(OUT, "tut_new_02.png"))
@@ -137,10 +138,10 @@ if want(3, "cap_home.png"):
     k = 800 / 1152
     X0, Y0 = 176, 145
     # [0.3.0] HUD ใหม่: เทิร์น · วันที่ · บท/วันที่ n/4 · เงิน + แถบยศ (ซ้าย) · การ์ดเป้าหมาย (ขวา)
-    dashed_box(d, [X0 + 2, Y0 + 2, X0 + 342 * k, Y0 + 84 * k])
-    dashed_box(d, [X0 + 822 * k, Y0 + 6 * k, X0 + 1146 * k, Y0 + 106 * k])
-    badge(d, (X0 + 170 * k, Y0 + 84 * k + 36), 1)
-    badge(d, (X0 + 984 * k, Y0 + 106 * k + 36), 2)
+    dashed_box(d, [X0 + 2, Y0 + 2, X0 + 342 * k, Y0 + 118 * k])   # [0.9.8] HUD สูงขึ้น + แถบยศ
+    dashed_box(d, [X0 + 826 * k, Y0 + 6 * k, X0 + 1142 * k, Y0 + 108 * k])
+    badge(d, (X0 + 170 * k, Y0 + 118 * k + 36), 1)
+    badge(d, (X0 + 984 * k, Y0 + 108 * k + 36), 2)
     # ไอคอนช่วงเวลา (ซ้าย) · ปุ่มซ่อน (ขวา)
     for i, col in enumerate([(255, 210, 80, 255), (240, 150, 60, 255), (120, 100, 200, 255)]):
         c = (100, 260 + i * 90)
@@ -154,12 +155,28 @@ if want(4, "cap_shop.png"):
     paste_shot(b, s, (176, 145))
     d = ImageDraw.Draw(b)
     X0, Y0 = 176, 145
-    # [0.3.0] การ์ดหน้าร้าน (ลูกค้าหน้าประตูทีละคน) · ปุ่มย่อ · ปุ่มชั้นวาง
-    dashed_box(d, [X0 + 594 * k, Y0 + 98 * k, X0 + 1140 * k, Y0 + 438 * k])
-    ring(d, (X0 + int(1101 * k), Y0 + int(128 * k)), 20, w=5)
-    dashed_box(d, [X0 + 334 * k, Y0 + 578 * k, X0 + 510 * k, Y0 + 636 * k - 6])
-    badge(d, (X0 + 564 * k, Y0 + 268 * k), 1)
-    badge(d, (X0 + 1101 * k, Y0 + 128 * k - 50), 2)
-    badge(d, (X0 + 300 * k, Y0 + 606 * k - 6), 3)
+    # [0.9.8] การ์ดหน้าร้าน · ปุ่มย่อ · กระดานใบงานบนผนัง
+    dashed_box(d, [X0 + 600 * k, Y0 + 104 * k, X0 + 1130 * k, Y0 + 392 * k])
+    ring(d, (X0 + int(1091 * k), Y0 + int(132 * k)), 20, w=5)
+    dashed_box(d, [X0 + 284 * k, Y0 + 128 * k, X0 + 440 * k, Y0 + 352 * k])
+    badge(d, (X0 + 570 * k, Y0 + 268 * k), 1)
+    badge(d, (X0 + 1091 * k, Y0 + 132 * k - 50), 2)
+    badge(d, (X0 + 362 * k, Y0 + 352 * k + 34), 3)
     b.convert("RGB").save(os.path.join(OUT, "tut_new_04.png"))
+# ---- 5 [0.9.8] ร้านมีชีวิต: ของในคลังบนชั้น · เครื่องลูกค้าบนโต๊ะ/เคาน์เตอร์ · ลูกค้าเดินมายืนหน้าเคาน์เตอร์
+if want(5, "cap_shop2.png"):
+    b = frame()
+    s = shot("cap_shop2.png", (0, 0, 800, 450))
+    paste_shot(b, s, (176, 145))
+    d = ImageDraw.Draw(b)
+    X0, Y0 = 176, 145
+    dashed_box(d, [X0 + 440 * k, Y0 + 120 * k, X0 + 770 * k, Y0 + 332 * k])
+    ring(d, (X0 + int(150 * k), Y0 + int(398 * k)), 40, w=5)
+    ring(d, (X0 + int(428 * k), Y0 + int(360 * k)), 26, w=5)
+    ring(d, (X0 + int(770 * k), Y0 + int(420 * k)), 60, w=5)
+    badge(d, (X0 + 605 * k, Y0 + 120 * k - 30), 1)
+    badge(d, (X0 + 150 * k, Y0 + 398 * k + 62), 2)
+    badge(d, (X0 + 428 * k, Y0 + 360 * k + 48), 4)
+    badge(d, (X0 + 770 * k + 70, Y0 + 420 * k - 60), 3)
+    b.convert("RGB").save(os.path.join(OUT, "tut_new_05.png"))
 print("ok")

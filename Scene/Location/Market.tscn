@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Background/bg_market_day.jpg" id="2_bg"]
 [ext_resource type="Script" uid="uid://f601kgx8e3pv" path="res://Scripts/Home/map_place_holder.gd" id="3_map"]
 [ext_resource type="Script" path="res://Scripts/Market/market_stall.gd" id="4_stall"]
+[ext_resource type="Script" path="res://Scripts/Location/stage_props.gd" id="11_stage"]
 [ext_resource type="Script" path="res://Scripts/Market/shop_panel.gd" id="5_shop"]
 [ext_resource type="Theme" path="res://Assets/UI/menu_theme.tres" id="6_theme"]
 [ext_resource type="Texture2D" path="res://Assets/UI/ui_icon_storage.png" id="7_box"]
@@ -29,102 +30,80 @@
 [ext_resource type="Resource" path="res://Resources/Shop/fan_cpu.tres" id="it_fan_cpu"]
 [ext_resource type="Resource" path="res://Resources/Shop/fan_gpu.tres" id="it_fan_gpu"]
 [ext_resource type="Resource" path="res://Resources/Shop/psu_450w.tres" id="it_psu_450w"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_hover.png" id="skin_btn_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_paper.png" id="skin_paper"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag.png" id="skin_tag"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_hover.png" id="skin_tag_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_on.png" id="skin_tag_on"]
 
-[sub_resource type="StyleBoxFlat" id="SB_map"]
+[sub_resource type="StyleBoxTexture" id="SB_map"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 6.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.77, 0.56, 0.34, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_map_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_map_hover"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 6.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.89, 0.68, 0.43, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.86, 0.35, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_say"]
+[sub_resource type="StyleBoxTexture" id="SB_say"]
 content_margin_left = 20.0
-content_margin_right = 20.0
 content_margin_top = 10.0
+content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(1, 0.98, 0.92, 0.96)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+texture = ExtResource("skin_paper")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 16.0
+texture_margin_bottom = 18.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
-[sub_resource type="StyleBoxFlat" id="SB_tab"]
+[sub_resource type="StyleBoxTexture" id="SB_tab"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.98, 0.93, 0.82, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.38, 0.22, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+content_margin_right = 14.0
+content_margin_bottom = 6
+texture = ExtResource("skin_tag")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_tab_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_tab_hover"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 0.88, 0.66, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.75, 0.45, 0.15, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+content_margin_right = 14.0
+content_margin_bottom = 6
+texture = ExtResource("skin_tag_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_tab_on"]
+[sub_resource type="StyleBoxTexture" id="SB_tab_on"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.85, 0.5, 0.18, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.25, 0.08, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+content_margin_right = 14.0
+content_margin_bottom = 6
+texture = ExtResource("skin_tag_on")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
 [node name="Market" type="Control"]
 layout_mode = 3
@@ -144,12 +123,21 @@ expand_mode = 1
 stretch_mode = 6
 metadata/_edit_lock_ = true
 
+[node name="Stage" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+script = ExtResource("11_stage")
+mode = 1
+stall_paths = Array[NodePath]([NodePath("../StallParts"), NodePath("../StallGrocery")])
+
 [node name="StallParts" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 375.0
-offset_right = 330.0
-offset_bottom = 610.0
+offset_left = 30.0
+offset_top = 100.0
+offset_right = 380.0
+offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
 message = "มาซื้ออะไหล่ไปซ่อมคอมพิวเตอร์ได้ที่นี่"
@@ -158,10 +146,10 @@ label_text = "ร้านอะไหล่คอมพิวเตอร์"
 
 [node name="StallSnack" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 460.0
-offset_top = 295.0
-offset_right = 630.0
-offset_bottom = 440.0
+offset_left = 400.0
+offset_top = 120.0
+offset_right = 740.0
+offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
 message = "ขนมหอม ๆ จ้า"
@@ -169,10 +157,10 @@ label_text = "ร้านขนม"
 
 [node name="StallGrocery" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 790.0
-offset_top = 376.0
-offset_right = 1070.0
-offset_bottom = 620.0
+offset_left = 780.0
+offset_top = 100.0
+offset_right = 1120.0
+offset_bottom = 566.0
 ignore_texture_size = true
 script = ExtResource("4_stall")
 message = "ของใช้ในบ้าน ยายฝากซื้ออะไรมาที่นี่ได้ (มีน้ำยาถูก ๆ กับเคเบิลไทด้วยนะ)"

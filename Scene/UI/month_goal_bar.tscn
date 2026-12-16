@@ -4,20 +4,23 @@
 [ext_resource type="Theme" path="res://Assets/UI/card_theme.tres" id="card_theme_096"]
 
 [sub_resource type="StyleBoxFlat" id="SB_goal"]
-content_margin_left = 10.0
+content_margin_left = 13.0
+content_margin_right = 13.0
 content_margin_top = 1.0
-content_margin_right = 10.0
 content_margin_bottom = 1.0
-bg_color = Color(0.94, 0.84, 0.66, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.6, 0.42, 0.2, 1)
+bg_color = Color(0.99, 0.95, 0.86, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.13, 0.05, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+shadow_color = Color(0.15, 0.08, 0.02, 0.42)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="SB_goal_bg"]
 bg_color = Color(0.78, 0.66, 0.48, 1)
@@ -35,9 +38,9 @@ corner_radius_bottom_left = 6
 
 [node name="MonthGoalBar" type="PanelContainer"]
 theme = ExtResource("card_theme_096")
-offset_top = 88.0
+offset_top = 120.0
 offset_right = 340.0
-offset_bottom = 112.0
+offset_bottom = 144.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("SB_goal")
 script = ExtResource("1_goal")

@@ -7,38 +7,30 @@
 [ext_resource type="Texture2D" path="res://Assets/Home/sign_shop_hover.png" id="4_signh"]
 [ext_resource type="Script" path="res://Scripts/Location/location_door.gd" id="7_c1wnw"]
 [ext_resource type="PackedScene" uid="uid://wvisrff7ykkt" path="res://Scene/caution_marker.tscn" id="12_vgjmv"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_hover.png" id="skin_btn_hover"]
 
-[sub_resource type="StyleBoxFlat" id="SB_map"]
+[sub_resource type="StyleBoxTexture" id="SB_map"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 6.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.77, 0.56, 0.34, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_map_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_map_hover"]
 content_margin_left = 14.0
-content_margin_right = 14.0
 content_margin_top = 6.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.89, 0.68, 0.43, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.86, 0.35, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
 [node name="Village" type="Control" unique_id=767628700]
 layout_mode = 3

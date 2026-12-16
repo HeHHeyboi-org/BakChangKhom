@@ -37,13 +37,7 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "RequestPanel"
 	_panel.custom_minimum_size = Vector2(PANEL_W, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.94, 0.84, 0.66)
-	sb.set_corner_radius_all(12)
-	sb.set_content_margin_all(16)
-	sb.border_color = Color(0.45, 0.3, 0.18)
-	sb.set_border_width_all(3)
-	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.add_theme_stylebox_override("panel", UISkin.card(Vector4(22, 18, 22, 20))) # [0.9.8] ผิวสไตล์ B
 	_panel.theme = load("res://Assets/UI/card_theme.tres") # [0.9.6]
 	center.add_child(_panel)
 	var box := VBoxContainer.new()

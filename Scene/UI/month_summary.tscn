@@ -3,22 +3,20 @@
 [ext_resource type="Script" path="res://Scripts/UI/month_summary.gd" id="1_ms"]
 [ext_resource type="Script" path="res://Scripts/UI/profit_chart.gd" id="2_chart"]
 [ext_resource type="Texture2D" uid="uid://c16rueah2nblt" path="res://Assets/CharacterSprite/char_pib_happy.png" id="2_pib"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
 
-[sub_resource type="StyleBoxFlat" id="SB_card"]
+[sub_resource type="StyleBoxTexture" id="SB_card"]
 content_margin_left = 22.0
 content_margin_top = 16.0
 content_margin_right = 22.0
 content_margin_bottom = 16.0
-bg_color = Color(0.97, 0.94, 0.87, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_table"]
 content_margin_left = 12.0

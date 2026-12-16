@@ -22,6 +22,11 @@ const BackgroundDir = "res://Assets/Background/"
 const DialogChoiceScene = "res://Scene/DialogChoice.tscn"
 
 const MaxBGSize = Vector2(1152.0, 648.0)
+## [0.9.8] ฉากเลื่อนนิด ๆ ตามคนพูด (เหมือนกล้องหันไปหา) · Docs/LIVING_SCENE_0_9_8.md
+const BG_CENTER := Vector2(576, 324)
+const PARALLAX_PX := 6.0
+var _bg_tw: Tween
+var _living: LivingScene ## [0.9.8] ฉากมีชีวิตบนภาพพื้นหลังของบทพูด (ภาพที่มีใน LivingScene.PRESETS)
 var dialog_stack: Array[String] = []
 var index_stack: Array[int] = []
 var current_dialog: Array
@@ -90,6 +95,10 @@ func show_dialog(file_path: StringName, bg_name: String, chars: Array = []):
 		var bgSize = bg_node.texture.get_size()
 		if bgSize > MaxBGSize:
 			bg_node.scale = MaxBGSize / bgSize
+		if LivingScene.motion_enabled: # [0.9.8] ขยาย 2% เผื่อฉากเลื่อนตามคนพูด (ไม่เห็นขอบ)
+			bg_node.scale *= 1.02
+	bg_node.position = BG_CENTER
+	_set_living(bg_name)
 
 	dialog_stack.append(DIALOG)
 	index_stack.append(0)
@@ -203,7 +212,7 @@ func show_text(token) -> void:
 
 	match token:
 		var dialog when token is DialogToken:
-			NameBox.text = dialog.name + " " + dialog.note
+			NameBox.text = dialog.name  # [0.9.8] ไม่โชว์วงเล็บอารมณ์ เช่น "ยาย (ยิ้ม)" → ยาย (อารมณ์ยังเปลี่ยนรูปตัวละครเหมือนเดิม)
 			TextBox.text = dialog.dialog
 			_show_speaker(dialog)
 		var choice when token is ChoiceToken:
@@ -251,6 +260,32 @@ func _show_speaker(token: DialogToken) -> void:
 	_recent.append(curSprite)
 	curSprite.texture = tex
 	curSprite.highlight()
+	_pan_to(curSprite)
+
+
+## [0.9.8] ใส่/ถอดฉากมีชีวิต (ใบไม้ไหว พัดลม แสง ฝุ่น) ตามภาพพื้นหลังของบทนี้
+func _set_living(bg_name: String) -> void:
+	if _living and is_instance_valid(_living):
+		_living.remove()
+	_living = null
+	if not LivingScene.has_preset(bg_name):
+		return
+	_living = LivingScene.new()
+	_living.name = "Living"
+	_living.background = ^"../BG"
+	add_child(_living)
+	move_child(_living, bg_node.get_index() + 1)
+
+
+## [0.9.8] คนพูดอยู่ซ้าย → ฉากเลื่อนไปขวานิดหนึ่ง (กล้องหันไปทางคนพูด) · กลับกลางตอนจบบท
+func _pan_to(sp: CharacterSprite) -> void:
+	if not LivingScene.motion_enabled or bg_node == null:
+		return
+	var x := BG_CENTER.x + (PARALLAX_PX if sp == null or sp.position.x < 0 else -PARALLAX_PX)
+	if _bg_tw:
+		_bg_tw.kill()
+	_bg_tw = create_tween()
+	_bg_tw.tween_property(bg_node, "position:x", x, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func create_choice_buttons(choices: Array) -> void:
@@ -298,6 +333,7 @@ func dialog_end() -> void:
 	DialogDict.clear()
 	index_stack.clear()
 	dialog_stack.clear()
+	_set_living("") # [0.9.8]
 	DialogDict[DIALOG] = []
 	ShowSprites.reset()
 	_recent.clear()

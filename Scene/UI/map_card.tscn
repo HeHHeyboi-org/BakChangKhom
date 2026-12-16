@@ -1,21 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Map/map_card.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
 
-[sub_resource type="StyleBoxFlat" id="SB_frame"]
-bg_color = Color(0.98, 0.94, 0.84, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 6
-shadow_offset = Vector2(0, 4)
+[sub_resource type="StyleBoxTexture" id="SB_frame"]
+content_margin_left = 13
+content_margin_top = 11
+content_margin_right = 13
+content_margin_bottom = 14
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_here"]
 content_margin_left = 10.0

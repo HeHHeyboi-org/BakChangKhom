@@ -2,54 +2,44 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/vendor_panel.gd" id="1_shelf"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Icons/icon_truck.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_hover.png" id="skin_btn_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
 
-[sub_resource type="StyleBoxFlat" id="SB_btn"]
+[sub_resource type="StyleBoxTexture" id="SB_btn"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.77, 0.56, 0.34, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_btn_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_btn_hover"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.88, 0.68, 0.44, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+texture = ExtResource("skin_btn_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_window"]
+[sub_resource type="StyleBoxTexture" id="SB_window"]
 content_margin_left = 14.0
 content_margin_top = 12.0
 content_margin_right = 14.0
-content_margin_bottom = 12.0
-bg_color = Color(0.97, 0.94, 0.87, 0.97)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+content_margin_bottom = 14
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_row"]
 content_margin_left = 10.0

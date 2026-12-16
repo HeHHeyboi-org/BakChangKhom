@@ -34,7 +34,7 @@ func show_view(v: Dictionary) -> void:
 	%Title.text = String(v.get("title", ""))
 	%Quota.text = String(v.get("quota", ""))
 	%Quota.add_theme_color_override(&"font_color", Color(0.7, 0.2, 0.1) if v.get("quota_full", false) else Color(0.35, 0.2, 0.08))
-	var note := String(v.get("note", ""))
+	var note := _brief_note(String(v.get("note", "")))
 	%Note.text = note
 	%Note.visible = note != ""
 	var f: Dictionary = v.get("front", { })
@@ -44,6 +44,8 @@ func show_view(v: Dictionary) -> void:
 	if not f.is_empty():
 		_show_front(f)
 	var q := String(v.get("queue", ""))
+	if compact and q.contains(":"):
+		q = q.get_slice(":", 0) + " · ดูใบงานบนกระดาน"
 	%Queue.text = q
 	%Queue.visible = q != ""
 	%Wait.disabled = bool(v.get("wait_disabled", false))
@@ -55,8 +57,8 @@ func _show_front(f: Dictionary) -> void:
 	# [0.5.0] ความสนิท: หัวใจ · ระดับ · เคยซ่อม · มีเรื่องอยากเล่า (ขาจร/ยาย = ซ่อน)
 	var bond := String(f.get("bond", ""))
 	%Bond.text = bond
-	%Bond.visible = bond != ""
-	%Detail.text = String(f.get("detail", ""))
+	%Bond.visible = bond != "" and not compact # [0.9.8] ความสนิทย้ายไปสมุดลูกค้าบนเคาน์เตอร์
+	%Detail.text = _brief_detail(String(f.get("detail", "")))
 	var tex = f.get("portrait")
 	%Portrait.texture = tex as Texture2D
 	%Portrait.get_parent().visible = tex is Texture2D
@@ -82,6 +84,31 @@ func _show_front(f: Dictionary) -> void:
 	var hp: Dictionary = f.get("helper", { "visible": false })
 	_apply_button(%Helper, hp)
 	%Reject.visible = not bool(f.get("reject_hidden", false))
+
+
+## [0.9.8] การ์ดแบบย่อ (ผู้ใช้ 16 ธ.ค.: บอกแค่สิ่งที่ต้องทำ) — ตัดบรรทัดสถิติร้าน/เดือน · "มาเพราะ" · ชื่อคนในคิว (ดูบนกระดานใบงาน)
+@export var compact := true
+
+
+func _brief_note(note: String) -> String:
+	if not compact:
+		return note
+	var keep := PackedStringArray()
+	for line in note.split("\n"):
+		if line.begins_with("ชื่อเสียง") or line.begins_with("เดือนนี้") or line.strip_edges() == "":
+			continue
+		keep.append(line)
+	return "\n".join(keep)
+
+
+func _brief_detail(d: String) -> String:
+	if not compact:
+		return d
+	var keep := PackedStringArray()
+	for line in d.split("\n"):
+		if not line.begins_with("มาเพราะ"):
+			keep.append(line)
+	return "\n".join(keep)
 
 
 func _apply_button(b: Button, d: Dictionary) -> void:

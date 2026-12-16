@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="BakChangKhom"
-config/version="0.9.6-beta1"
+config/version="0.9.8-beta1"
 run/main_scene="uid://d2rbfnaviwwmi"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://Assets/Logo/logo_emblem_512.png"

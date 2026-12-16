@@ -2,25 +2,25 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/work_order_card.gd" id="1_wo"]
 [ext_resource type="Theme" path="res://Assets/UI/card_theme.tres" id="card_theme_096"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_disabled.png" id="skin_btn_disabled"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn_hover.png" id="skin_btn_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag.png" id="skin_tag"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_hover.png" id="skin_tag_hover"]
 
-[sub_resource type="StyleBoxFlat" id="SB_paper"]
+[sub_resource type="StyleBoxTexture" id="SB_paper"]
 content_margin_left = 18.0
 content_margin_top = 14.0
 content_margin_right = 18.0
 content_margin_bottom = 14.0
-bg_color = Color(0.94, 0.84, 0.66, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.25)
-shadow_size = 6
-shadow_offset = Vector2(2, 3)
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_line"]
 bg_color = Color(0.45, 0.3, 0.15, 0.5)
@@ -91,85 +91,60 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
-[sub_resource type="StyleBoxFlat" id="SB_ok"]
+[sub_resource type="StyleBoxTexture" id="SB_ok"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.77, 0.56, 0.34, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+texture = ExtResource("skin_btn")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_ok_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_ok_hover"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.88, 0.68, 0.44, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23, 0.16, 0.11, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+texture = ExtResource("skin_btn_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_ok_off"]
+[sub_resource type="StyleBoxTexture" id="SB_ok_off"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.85, 0.8, 0.72, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.6, 0.55, 0.48, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+texture = ExtResource("skin_btn_disabled")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_back"]
+[sub_resource type="StyleBoxTexture" id="SB_back"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.99, 0.9, 0.72, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+texture = ExtResource("skin_tag")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_back_hover"]
+[sub_resource type="StyleBoxTexture" id="SB_back_hover"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(1, 0.92, 0.72, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+texture = ExtResource("skin_tag_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
 [node name="WorkOrderCard" type="PanelContainer"]
 theme = ExtResource("card_theme_096")

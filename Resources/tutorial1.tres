@@ -5,9 +5,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Tutorial/BasicStart/tut_new_02.png" id="t1"]
 [ext_resource type="Texture2D" path="res://Assets/Tutorial/BasicStart/tut_new_03.png" id="t2"]
 [ext_resource type="Texture2D" path="res://Assets/Tutorial/BasicStart/tut_new_04.png" id="t3"]
+[ext_resource type="Texture2D" path="res://Assets/Tutorial/BasicStart/tut_new_05.png" id="t4"]
 
 [resource]
 script = ExtResource("1_s")
-ImageSlide = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3")])
-Captions = Array[String](["คลิกที่ของหรือคนในฉากเพื่อโต้ตอบ", "เห็นเครื่องหมาย ! ที่ไหน แปลว่ามีเรื่องรออยู่ตรงนั้น กดได้เลย", "มุมซ้ายบนคือเทิร์นที่เหลือ วันที่ และเงิน · มุมขวาบนคือเป้าหมายเดือนนี้กับเควสต์ กด \"ซ่อน\" หรือปุ่ม Q เพื่อพับเก็บ", "ในร้านลูกค้าจะมายืนหน้าประตูทีละคน รับเครื่อง นัด หรือปฏิเสธ · เครื่องที่รับไว้ไปอยู่บนชั้นวาง กด \"ย่อ\" เพื่อซ่อนการ์ด · Esc พักเกม"])
+ImageSlide = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4")])
+Captions = Array[String](["คลิกที่ของหรือคนในฉากเพื่อโต้ตอบ", "เห็นเครื่องหมาย ! ที่ไหน แปลว่ามีเรื่องรออยู่ตรงนั้น กดได้เลย", "มุมซ้ายบนคือเทิร์นที่เหลือ วันที่ เงิน และยศช่าง · มุมขวาบนคือเป้าหมายเดือนนี้กับเควสต์ กด \"ซ่อน\" หรือปุ่ม Q เพื่อพับเก็บ", "(1) การ์ดหน้าร้าน รับงาน นัด หรือปฏิเสธ · (2) กด \"ย่อ\" ซ่อนการ์ด · (3) กระดานบนผนังแปะใบงานทุกงานที่รับไว้ · Esc พักเกม", "(1) ของในคลังวางบนชั้นหลังร้าน ใช้แล้วก็หายไป · (2) เครื่องลูกค้าวางบนโต๊ะแกะเครื่อง · (3) ลูกค้าเดินมายืนหน้าเคาน์เตอร์ · (4) สมุดลูกค้าบนเคาน์เตอร์ ดูความสนิทกับแต่ละคน"])
 metadata/_custom_type_script = "uid://wqsge0jtfd64"

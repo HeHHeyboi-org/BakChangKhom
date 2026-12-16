@@ -1,16 +1,19 @@
 [gd_scene format=3]
 
-[sub_resource type="StyleBoxFlat" id="SB_paper"]
-bg_color = Color(1, 0.98, 0.93, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.55, 0.25, 0.06, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_paper.png" id="skin_paper"]
+
+[sub_resource type="StyleBoxTexture" id="SB_paper"]
+content_margin_left = 9
+content_margin_top = 7
+content_margin_right = 9
+content_margin_bottom = 9
+texture = ExtResource("skin_paper")
+texture_margin_left = 16.0
+texture_margin_top = 14.0
+texture_margin_right = 16.0
+texture_margin_bottom = 18.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_band"]
 bg_color = Color(0.78, 0.2, 0.16, 1)

@@ -105,13 +105,7 @@ func _ready() -> void:
 	add_child(center)
 	var page := PanelContainer.new()
 	page.name = "Page"
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = C_BG
-	sb.border_color = C_BORDER
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(12)
-	sb.set_content_margin_all(22)
-	page.add_theme_stylebox_override(&"panel", sb)
+	page.add_theme_stylebox_override(&"panel", UISkin.card(Vector4(26, 22, 26, 24))) # [0.9.8] ผิวสไตล์ B
 	page.custom_minimum_size = Vector2(760, 0)
 	center.add_child(page)
 	var box := VBoxContainer.new()

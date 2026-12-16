@@ -2331,6 +2331,7 @@ const TUTORIALS := {
 	"tut_event": "res://Assets/Dialog/Tutorial/event_first.txt", # [0.7.0]
 	"tut_deal": "res://Assets/Dialog/Tutorial/deal_first.txt",
 	"tut_achievement": "res://Assets/Dialog/Tutorial/achievement_first.txt",
+	"tut_stock": "res://Assets/Dialog/Tutorial/stock_first.txt", # [0.9.8] ของในคลังวางบนชั้นหลังร้าน (StageProps)
 }
 
 
@@ -2375,6 +2376,8 @@ func _part_tutorials() -> Array[String]:
 			break
 	if shelf_news.size() > 0 and Array(shelf_news).any(func(n: String) -> bool: return n.begins_with("พัสดุมาส่ง")):
 		out.append("tut_parcel")
+	if not GameState.inventory.is_empty(): # [0.9.8]
+		out.append("tut_stock")
 	var j := door_front()
 	if not j.is_empty() and is_pickup(j) and int((j["pickup"]["order"] as RepairShelf.Order).result.get("part_due", 0)) > 0:
 		out.append("tut_part_pay")

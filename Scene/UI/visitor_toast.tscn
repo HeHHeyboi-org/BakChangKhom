@@ -2,22 +2,20 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/visitor_toast.gd" id="1_toast"]
 [ext_resource type="Theme" path="res://Assets/UI/card_theme.tres" id="card_theme_096"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
 
-[sub_resource type="StyleBoxFlat" id="SB_toast"]
+[sub_resource type="StyleBoxTexture" id="SB_toast"]
 content_margin_left = 22.0
-content_margin_top = 8.0
+content_margin_top = 11
 content_margin_right = 22.0
-content_margin_bottom = 10.0
-bg_color = Color(0.94, 0.84, 0.66, 0.96)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.15, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
+content_margin_bottom = 14
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [node name="VisitorToast" type="PanelContainer"]
 theme = ExtResource("card_theme_096")

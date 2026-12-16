@@ -1,78 +1,53 @@
 [gd_scene format=3 uid="uid://0ammkthrqna6"]
 
 [ext_resource type="Script" uid="uid://dqsmcb5pemarj" path="res://Scripts/DialogSystem/dialog_choice.gd" id="1_e2l0x"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag.png" id="skin_tag"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_hover.png" id="skin_tag_hover"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_tag_pressed.png" id="skin_tag_pressed"]
 
-[sub_resource type="StyleBoxFlat" id="SB_n"]
+[sub_resource type="StyleBoxTexture" id="SB_n"]
 content_margin_left = 16.0
 content_margin_top = 6.0
 content_margin_right = 16.0
 content_margin_bottom = 6.0
-bg_color = Color(0.99, 0.95, 0.86, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.15, 0.08, 0.02, 0.35)
-shadow_size = 4
+texture = ExtResource("skin_tag")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_h"]
+[sub_resource type="StyleBoxTexture" id="SB_h"]
 content_margin_left = 16.0
 content_margin_top = 6.0
 content_margin_right = 16.0
 content_margin_bottom = 6.0
-bg_color = Color(1, 0.86, 0.55, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.15, 0.08, 0.02, 0.35)
-shadow_size = 4
+texture = ExtResource("skin_tag_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_p"]
+[sub_resource type="StyleBoxTexture" id="SB_p"]
 content_margin_left = 16.0
 content_margin_top = 6.0
 content_margin_right = 16.0
 content_margin_bottom = 6.0
-bg_color = Color(0.95, 0.75, 0.4, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.15, 0.08, 0.02, 0.35)
-shadow_size = 4
+texture = ExtResource("skin_tag_pressed")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
-[sub_resource type="StyleBoxFlat" id="SB_f"]
+[sub_resource type="StyleBoxTexture" id="SB_f"]
 content_margin_left = 16.0
 content_margin_top = 6.0
 content_margin_right = 16.0
 content_margin_bottom = 6.0
-bg_color = Color(1, 0.92, 0.7, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.7, 0.34, 0.06, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0.15, 0.08, 0.02, 0.35)
-shadow_size = 4
+texture = ExtResource("skin_tag_hover")
+texture_margin_left = 14.0
+texture_margin_top = 12.0
+texture_margin_right = 14.0
+texture_margin_bottom = 16.0
 
 [node name="DialogChoice" type="Button" unique_id=1580161417]
 custom_minimum_size = Vector2(600, 60)

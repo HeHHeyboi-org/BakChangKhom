@@ -1,9 +1,12 @@
 [gd_scene format=3 uid="uid://cglek35w4b64v"]
 
-[ext_resource type="Texture2D" uid="uid://dxp2w7gs3llg1" path="res://Assets/Background/bg_shop_open.jpg" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Assets/Background/bg_shop_room.jpg" id="2_bg"]
 [ext_resource type="PackedScene" uid="uid://cnw1askytwsbe" path="res://Scene/caution_button.tscn" id="3_uj64w"]
 [ext_resource type="Script" uid="uid://cwpxqyxdgbtjd" path="res://Scripts/Room/door.gd" id="8_ubegv"]
 [ext_resource type="Script" uid="uid://dn5iw3elrf84n" path="res://Scripts/Room/shop_pc.gd" id="9_pc"]
+[ext_resource type="Script" path="res://Scripts/Location/living_scene.gd" id="10_living"]
+[ext_resource type="Script" path="res://Scripts/Location/stage_props.gd" id="11_stage"]
+[ext_resource type="Script" path="res://Scripts/Room/customer_book_spot.gd" id="12_book"]
 
 [node name="Room" type="Control" unique_id=346166324]
 layout_mode = 3
@@ -24,23 +27,56 @@ texture = ExtResource("2_bg")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Living" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_living")
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_stage")
+
 [node name="PC" type="TextureButton" parent="." unique_id=346166401]
 layout_mode = 0
-offset_top = 302.0
-offset_right = 150.0
-offset_bottom = 478.0
+offset_left = 115.0
+offset_top = 237.0
+offset_right = 300.0
+offset_bottom = 470.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 ignore_texture_size = true
 script = ExtResource("9_pc")
 label_text = "ใช้คอมพิวเตอร์ของขม"
 
+[node name="Book" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 336.0
+offset_right = 476.0
+offset_bottom = 384.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+script = ExtResource("12_book")
+label_text = "สมุดลูกค้า (ความสัมพันธ์)"
+
 [node name="Door" type="TextureButton" parent="." unique_id=2032888040]
 layout_mode = 0
-offset_left = 930.0
-offset_top = 172.0
-offset_right = 1090.0
-offset_bottom = 512.0
+offset_left = 990.0
+offset_top = 160.0
+offset_right = 1085.0
+offset_bottom = 600.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 ignore_texture_size = true

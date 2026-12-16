@@ -1,68 +1,9 @@
 [gd_resource type="Theme" format=3]
 
-[sub_resource type="StyleBoxFlat" id="SB_n"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.97, 0.82, 0.55, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 3
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="SB_h"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 0.86, 0.55, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 3
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="SB_p"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 3.0
-bg_color = Color(0.95, 0.75, 0.4, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.36, 0.21, 0.08, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="SB_d"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.92, 0.9, 0.86, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.72, 0.66, 0.58, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[ext_resource type="StyleBox" path="res://Assets/UI/Skin/sb_btn.tres" id="sk_btn"]
+[ext_resource type="StyleBox" path="res://Assets/UI/Skin/sb_btn_hover.tres" id="sk_hover"]
+[ext_resource type="StyleBox" path="res://Assets/UI/Skin/sb_btn_pressed.tres" id="sk_pressed"]
+[ext_resource type="StyleBox" path="res://Assets/UI/Skin/sb_btn_disabled.tres" id="sk_disabled"]
 
 [sub_resource type="StyleBoxEmpty" id="SB_f"]
 
@@ -78,9 +19,9 @@ Button/colors/font_pressed_color = Color(0.22, 0.12, 0.04, 1)
 Button/colors/font_focus_color = Color(0.22, 0.12, 0.04, 1)
 Button/colors/font_hover_pressed_color = Color(0.22, 0.12, 0.04, 1)
 Button/colors/font_disabled_color = Color(0.6, 0.55, 0.5, 1)
-Button/styles/normal = SubResource("SB_n")
-Button/styles/hover = SubResource("SB_h")
-Button/styles/pressed = SubResource("SB_p")
-Button/styles/hover_pressed = SubResource("SB_p")
-Button/styles/disabled = SubResource("SB_d")
+Button/styles/normal = ExtResource("sk_btn")
+Button/styles/hover = ExtResource("sk_hover")
+Button/styles/pressed = ExtResource("sk_pressed")
+Button/styles/hover_pressed = ExtResource("sk_pressed")
+Button/styles/disabled = ExtResource("sk_disabled")
 Button/styles/focus = SubResource("SB_f")

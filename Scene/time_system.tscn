@@ -2,37 +2,39 @@
 
 [ext_resource type="Script" uid="uid://kt7fp2rokrmr" path="res://Scripts/EventManager/time_system.gd" id="1_nyd0s"]
 [ext_resource type="Theme" path="res://Assets/UI/card_theme.tres" id="card_theme_096"]
+[ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_card.png" id="skin_card"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nyd0s"]
-bg_color = Color(0.99, 0.95, 0.86, 0.97)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.42, 0.25, 0.09, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-shadow_color = Color(0.15, 0.08, 0.02, 0.45)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="StyleBoxFlat_nyd0s"]
+content_margin_left = 16
+content_margin_top = 8
+content_margin_right = 16
+content_margin_bottom = 16
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxFlat" id="SB_rank"]
 content_margin_left = 10.0
 content_margin_right = 10.0
 content_margin_top = 1.0
 content_margin_bottom = 1.0
-bg_color = Color(0.99, 0.95, 0.86, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.25, 0.09, 1)
+bg_color = Color(0.99, 0.95, 0.86, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.13, 0.05, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+shadow_color = Color(0.15, 0.08, 0.02, 0.42)
+shadow_size = 1
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="SB_bar_bg"]
 bg_color = Color(0.78, 0.66, 0.48, 1)
@@ -48,23 +50,18 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="SB_rankup"]
+[sub_resource type="StyleBoxTexture" id="SB_rankup"]
 content_margin_left = 24.0
-content_margin_right = 24.0
 content_margin_top = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.98, 0.94, 0.84, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.95, 0.62, 0.2, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 10
+content_margin_right = 24.0
+content_margin_bottom = 14
+texture = ExtResource("skin_card")
+texture_margin_left = 18.0
+texture_margin_top = 16.0
+texture_margin_right = 18.0
+texture_margin_bottom = 20.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
 
 [node name="TimeSystem" type="CanvasLayer" unique_id=1106151211]
 process_mode = 3
@@ -74,7 +71,7 @@ script = ExtResource("1_nyd0s")
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=549087680]
 theme = ExtResource("card_theme_096")
 offset_right = 340.0
-offset_bottom = 58.0
+offset_bottom = 86.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_nyd0s")
@@ -106,7 +103,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
 theme_override_colors/font_color = Color(0.22, 0.12, 0.04, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 15
+theme_override_constants/line_spacing = -2
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -121,9 +119,9 @@ horizontal_alignment = 1
 
 [node name="RankPanel" type="PanelContainer" parent="."]
 theme = ExtResource("card_theme_096")
-offset_top = 63.0
+offset_top = 90.0
 offset_right = 340.0
-offset_bottom = 89.0
+offset_bottom = 116.0
 mouse_filter = 2
 tooltip_text = "ยศช่างของขม — ได้ XP จากงานซ่อม ครบเกณฑ์แล้วเลื่อนขั้น"
 theme_override_styles/panel = SubResource("SB_rank")
