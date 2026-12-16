@@ -18,5 +18,6 @@ bio = "เพื่อนร่วมงานจากบริษัทเก�
 kind = 0
 tags = PackedStringArray("office", "gamer")
 windows = Array[Vector2i]([Vector2i(960, 1110)])
+unlock_chapter = 3
 devices = PackedStringArray("โน้ตบุ๊กทำงาน", "คอมที่บ้านเพื่อน")
 stories = Array[ExtResource("2_story")]([ExtResource("s40"), ExtResource("s60"), ExtResource("s80")])

@@ -27,7 +27,7 @@ const SHELF_ICON := 50.0
 const ORDER_SLOTS := [Vector3(118, 436, 102), Vector3(183, 436, 102), Vector3(682, 362, 100), Vector3(772, 362, 100)]   # แผ่นยางแกะเครื่องบนโต๊ะ ×2 · เคาน์เตอร์ขวา ×2 (ปลายซ้ายเคาน์เตอร์ = สมุดลูกค้า)
 ## ตัวละคร: (x กลาง, y เท้า, ความสูง)
 const SHOP_KHOM := Vector3(576, 501, 350)
-## (ตำแหน่ง x ของขมเปลี่ยนตามการเดิน — ดู SHOP_WALK)
+## (ตำแหน่ง x ของขมเปลี่ยนเมื่อมีเรื่องทำ — ดู _khom_goal)
 const SHOP_GUEST := Vector3(770, 612, 400)
 ## ลูกค้าเดินเข้า-ออกที่ประตูขวา (x กลางตัว)
 const GUEST_DOOR_X := 1040.0
@@ -43,10 +43,9 @@ const MARKET_SLOTS := [
 ## กระดานใบงาน (ไม้ก๊อกบนผนังหลัง): แปะโน้ต 2 คอลัมน์ × 3 แถว
 const BOARD := Rect2(292, 152, 138, 196)
 const NOTE_SIZE := Vector2(60, 56)
-## ขมเดินไปมาหลังเคาน์เตอร์ / หน้าแผง: จุดที่เดินไปได้ (x) · มีลูกค้า = ไปยืนจุดรับลูกค้า
-const SHOP_WALK := [300.0, 500.0, 640.0]   # 300 = ยืนที่มุมโต๊ะคอมตัว L (ผ่านช่องเดินข้างเคาน์เตอร์)
+## จุดที่ขมไปยืน (x) — ไม่เดินเล่น ขยับเฉพาะตอนมีเรื่องทำ (ดู _khom_goal)
+const SHOP_PC_X := 300.0   # ยืนที่มุมโต๊ะคอมตัว L (ผ่านช่องเดินข้างเคาน์เตอร์)
 const SHOP_SERVE_X := 500.0   # ยืนข้างลูกค้า ไม่โดนลูกค้าบัง
-const MARKET_WALK := [470.0, 576.0, 690.0]
 const WALK_SPEED := 85.0
 ## โชว์ซ้อนกันได้กี่ชิ้นต่อช่อง
 const MAX_COPIES := 3
@@ -64,8 +63,7 @@ var _tex_cache := { }
 var _khom_base := Vector3.ZERO
 var _khom_x := 0.0
 var _khom_target := 0.0
-var _khom_wait := 2.5
-var _khom_rng := RandomNumberGenerator.new()
+var _market_goal := -1.0
 
 
 func _ready() -> void:
@@ -90,10 +88,13 @@ func _ready() -> void:
 		_shelf = _layer("Goods")
 		_khom = _person("Khom", KHOM_TEX)
 		_khom_base = MARKET_KHOM
-	_khom_rng.randomize()
 	_khom_x = _khom_base.x
 	_khom_target = _khom_x
 	_place(_khom, _khom_base)
+	if mode == Mode.MARKET:
+		for st in _stalls():
+			if st.has_signal(&"pressed"):
+				st.pressed.connect(_on_stall_pressed.bind(st))
 	if GameState.has_signal(&"inventory_changed"):
 		GameState.inventory_changed.connect(_refresh)
 	_refresh()
@@ -137,26 +138,45 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
-## ขมเดินไปมา: ยืนพักสักพัก → เลือกจุดใหม่ → เลื่อนไป (หันตามทาง) · มีลูกค้าหน้าร้าน = ไปยืนรับ
+## [0.9.8 f · ผู้ใช้ 16 ธ.ค.] ขมไม่เดินเล่นเอง — ขยับเฉพาะตอนมีเรื่องทำ
+##  ร้าน: รับงาน/คุยกับลูกค้า/ส่งผล = ไปยืนหน้าเคาน์เตอร์ (SHOP_SERVE_X) · เข้ามินิเกมซ่อม = ย้ายไปที่โต๊ะคอม (SHOP_PC_X)
+##        เสร็จแล้วยืนอยู่ตรงนั้น จนกว่าจะมีงานถัดไป
+##  ตลาด: กดแผงไหน = เดินไปหน้าแผงนั้น
 func _walk_khom(delta: float) -> void:
-	var spots: Array = SHOP_WALK if mode == Mode.SHOP else MARKET_WALK
-	var serving := mode == Mode.SHOP and _guest_key != ""
-	if serving:
-		_khom_target = SHOP_SERVE_X
-	elif absf(_khom_target - _khom_x) < 1.0:
-		_khom_wait -= delta
-		if _khom_wait <= 0.0:
-			_khom_target = spots[_khom_rng.randi_range(0, spots.size() - 1)]
-			_khom_wait = _khom_rng.randf_range(3.0, 7.0)
+	var goal := _khom_goal()
+	if goal >= 0.0:
+		_khom_target = goal
 	var dx := _khom_target - _khom_x
-	var walking := absf(dx) >= 1.0
-	if walking:
+	if absf(dx) >= 1.0:
 		_khom_x += signf(dx) * minf(absf(dx), WALK_SPEED * delta)
 		_khom.flip_h = dx < 0.0
-	elif serving:
-		_khom.flip_h = false   # หันหาลูกค้า (ยืนด้านขวาหน้าเคาน์เตอร์)
+	elif mode == Mode.SHOP:
+		if is_equal_approx(_khom_x, SHOP_SERVE_X):
+			_khom.flip_h = false   # หันหาลูกค้า (ยืนด้านขวาหน้าเคาน์เตอร์)
+		elif is_equal_approx(_khom_x, SHOP_PC_X):
+			_khom.flip_h = true    # หันเข้าโต๊ะคอม
 	# [ผู้ใช้ 16 ธ.ค.] เลื่อนซ้าย-ขวาอย่างเดียว ไม่เด้ง/ไม่เอียง/ไม่ยืดตัว (ยืดแล้วเสื้อดูแปลก)
 	_khom.position = Vector2(_khom_x - _khom.size.x * 0.5, _khom_base.y - _khom.size.y)
+
+
+## จุดที่ขมควรไป (-1 = อยู่ที่เดิม)
+func _khom_goal() -> float:
+	if mode == Mode.MARKET:
+		return _market_goal
+	var dl := get_node_or_null(^"/root/DayLoop")
+	if dl == null or not _shop_open(dl):
+		return -1.0
+	if Global.in_minigame:
+		_khom_x = SHOP_PC_X   # ฉากร้านถูกบังด้วยมินิเกม — วางไว้ที่โต๊ะคอมเลย กลับมาจะเห็นขมนั่งซ่อมอยู่
+		return SHOP_PC_X
+	if bool(dl.get(&"_work_order_open")) or bool(dl.get(&"_result_pending")) or (bool(dl.get(&"_working")) and _guest_key != ""):
+		return SHOP_SERVE_X
+	return -1.0
+
+
+func _on_stall_pressed(stall: Control) -> void:
+	var r := stall.get_global_rect()
+	_market_goal = clampf(r.get_center().x, 140.0, 1012.0)
 
 
 func _refresh() -> void:
@@ -295,7 +315,7 @@ func _note_data() -> Array:
 			var kind := &"done" if o.state == RepairShelf.State.DONE else (&"late" if o.due < today else &"job")
 			out.append({ "name": DayLoop.npc_name(o.case), "when": "ซ่อมเสร็จ รอรับ" if kind == &"done" else when, "kind": kind,
 				"tip": "%s\nเครื่อง: %s\nอาการ: %s" % [DayLoop.npc_name(o.case), o.case.device, o.case.symptom] })
-	if dl.get(&"door_queue") != null:
+	if dl.get(&"door_queue") != null and _shop_open(dl):
 		for j in dl.door_queue:
 			if j.has("case") and not DayLoop.is_pickup(j):
 				var c: CustomerCase = j["case"]
@@ -361,9 +381,15 @@ func _draw_notes() -> void:
 		_notes.add_child(more)
 
 
+## [0.9.8 f] ร้านเปิดรับลูกค้าแล้วหรือยัง — ระหว่างเควสต์หลัก (บทสอน) ไม่มีลูกค้าเดินเข้าร้าน/ใบงานคนหน้าร้าน
+## (DayLoop วางคิวรอบลูกค้าไว้ตั้งแต่เริ่มวัน แต่การ์ดยังไม่ขึ้นจนเควสต์หลักจบ · ฉากก็ต้องไม่โชว์คนเหล่านั้น)
+func _shop_open(dl: Node) -> bool:
+	return not dl.has_method(&"_loop_active") or dl._loop_active()
+
+
 func _guest_name() -> String:
 	var dl := get_node_or_null(^"/root/DayLoop")
-	if dl == null or not dl.has_method(&"door_front"):
+	if dl == null or not dl.has_method(&"door_front") or not _shop_open(dl):
 		return ""
 	var j: Dictionary = dl.door_front()
 	if j.is_empty() or bool(j.get("phone", false)) or not j.has("case"):

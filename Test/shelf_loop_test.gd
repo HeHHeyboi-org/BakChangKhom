@@ -257,17 +257,25 @@ func _ready() -> void:
 	DayLoop.add_visitors(4)
 	DayLoop._board_dirty = true
 	await _frames(20)
-	_check(qb.collapsed and DayLoop._goal_auto_collapsed, "การ์ดหน้าร้านสูง → พับการ์ดเป้าหมายให้")
+	_check(qb.collapsed, "เปิดร้านแล้ว → การ์ดเป้าหมายพับไว้ ([0.9.8 f] พับเสมอ ไม่ต้องรอการ์ดสูง)")
 	DayLoop.time_skip(30, 0.8)
 	var flick := false
 	for i in 70:
 		await get_tree().process_frame
 		flick = flick or not qb.collapsed
 	_check(not flick and qb.collapsed, "เวลาหมุน (ไม่มีการ์ดชั่วครู่) → การ์ดเป้าหมายไม่กางกระพริบ")
+	# [0.9.8 f] กด "แสดง" ตอนเปิดร้าน = กางทับการ์ดชั่วคราว (การ์ดไม่เลื่อน) แล้วพับเอง
+	var card_y: float = DayLoop._board_panel.position.y if DayLoop._board_panel else 0.0
+	qb.toggle()
+	await _frames(20)
+	_check(not qb.collapsed and qb.user_open, "กดแสดง → กางการ์ดเป้าหมาย")
+	_check(DayLoop._board_panel == null or is_equal_approx(DayLoop._board_panel.position.y, card_y), "กางทับ → การ์ดหน้าร้านไม่เลื่อนตาม")
+	qb._open_t = qb.OPEN_SECONDS
+	await _frames(3)
+	_check(qb.collapsed and not qb.user_open, "ครบเวลา → พับเอง")
 	DayLoop.shelf_news.clear()
 	DayLoop.force_active = false
 	await _frames(10)
-	_check(not qb.collapsed and not DayLoop._goal_auto_collapsed, "ร้านไม่ได้เปิดแล้ว → กางการ์ดเป้าหมายคืนให้")
 
 	DayLoop.force_active = false
 	DayLoop._reset_run()

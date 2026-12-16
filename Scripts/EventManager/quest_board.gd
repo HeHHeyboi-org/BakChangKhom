@@ -3,6 +3,8 @@ class_name QuestBoard extends CanvasLayer
 ##   เดือนนี้ — เป้ากำไรของเดือน (✔ เมื่อถึง) + เทศกาลของเดือน · โชว์เฉพาะตอนเปิดร้านแล้ว (ลูปร้าน)
 ##   เควสต์ — งานเนื้อเรื่องจาก EventManager (update_task) · "☐ คุยกับยาย"
 ## ย่อ = เหลือหัวการ์ด "เป้าหมาย (n)" · กด "ซ่อน" หรือปุ่ม Q
+## [0.9.8 f · ผู้ใช้ 16 ธ.ค. "ไม่รกเกินไป"] เปิดร้านแล้ว = ย่อไว้เสมอ · กด "แสดง"/Q = กางทับการ์ดงานชั่วคราว (การ์ดไม่เลื่อนตาม)
+##   แล้วพับเองใน OPEN_SECONDS วิ · เนื้อหาเหลือ หัวเดือน(+เทศกาล) · เป้ากำไร · ภารกิจ (ยอดกำไร/วันที่เหลือดูที่แถบเป้าซ้ายบน)
 
 @export var QuestList: Node
 ## ปุ่มย่อ/ขยาย (กด Q ก็ได้)
@@ -15,6 +17,11 @@ const COL_DONE := Color(0.1, 0.42, 0.14)
 
 ## true = ย่ออยู่ (เห็นแค่หัว)
 var collapsed := false
+## [0.9.8 f] ผู้เล่นกดกางเอง (ตอนเปิดร้าน) — กางทับการ์ด ไม่ดันการ์ดลง · พับเองเมื่อครบเวลา
+var user_open := false
+const OPEN_SECONDS := 10.0
+var _open_t := 0.0
+var _collapsed_bottom := 0.0
 
 var _event_map: Dictionary[Event, Label] = { }
 var _mission_labels: Array[Label] = [] ## [0.9.6] ภารกิจประจำเดือน (MissionBook) ใต้เป้ากำไร
@@ -65,6 +72,11 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_t += delta
+	if user_open:
+		_open_t += delta
+		if _open_t >= OPEN_SECONDS and _shop_open():
+			user_open = false
+			set_collapsed(true)
 	if _t >= refresh_interval:
 		_t = 0.0
 		refresh()
@@ -72,6 +84,8 @@ func _process(delta: float) -> void:
 
 func toggle() -> void:
 	set_collapsed(not collapsed)
+	user_open = not collapsed
+	_open_t = 0.0
 
 
 func set_collapsed(on: bool) -> void:
@@ -94,6 +108,8 @@ func quest_count() -> int:
 func bottom_y() -> float:
 	if not visible or _panel == null:
 		return 0.0
+	if user_open and _collapsed_bottom > 0.0: # กางทับชั่วคราว — การ์ดงานไม่ต้องเลื่อนหนี
+		return _collapsed_bottom
 	return _panel.position.y + _panel.size.y
 
 
@@ -101,6 +117,10 @@ func refresh() -> void:
 	if not is_node_ready():
 		return
 	var show_month := _shop_open()
+	if show_month and not collapsed and not user_open: # เปิดร้านแล้ว = ย่อไว้ (กางเมื่อผู้เล่นกดเอง)
+		set_collapsed(true)
+	if not show_month:
+		user_open = false
 	_month_box.visible = show_month
 	if show_month:
 		_fill_month()
@@ -115,23 +135,20 @@ func _fill_month() -> void:
 	var target := maxi(GameState.target_of(m), 1)
 	var profit := GameState.month_profit(m)
 	var reached := profit >= target
-	_month_head.text = "เดือน %s" % TimeSystem.MONTH_FULL[clampi(m, 1, 12) - 1]
+	var ev: Dictionary = GameState.economy.month_event(m) if GameState.economy else { }
+	var ev_name: String = ev.get("name", "")
+	_month_head.text = "เดือน %s" % TimeSystem.MONTH_FULL[clampi(m, 1, 12) - 1] + (" · " + ev_name if ev_name != "" else "")
+	_month_head.tooltip_text = ev.get("note", "")
 	if reached:
 		_month_goal.text = "✔  กำไรถึงเป้า %s แล้ว" % MonthGoalBar._baht(target)
 		_month_goal.add_theme_color_override("font_color", COL_DONE)
 	else:
 		_month_goal.text = "☐  ทำกำไรให้ถึง %s" % MonthGoalBar._baht(target)
 		_month_goal.add_theme_color_override("font_color", COL_TODO)
-	var left: int = ts.days_left_in_month()
-	var tail := ("เหลือ %d วันเปิดร้าน" % left) if left > 0 else "วันสุดท้ายของเดือน"
-	_month_sub.text = "ตอนนี้ %s · %s" % [MonthGoalBar._baht(profit), tail]
+	# ยอดตอนนี้/วันที่เหลือ อยู่บนแถบเป้าซ้ายบนแล้ว · เทศกาลย้ายไปต่อท้ายหัวเดือน
+	_month_sub.visible = false
+	_month_event.visible = false
 	_fill_missions(m)
-	var ev: Dictionary = GameState.economy.month_event(m) if GameState.economy else { }
-	var name: String = ev.get("name", "")
-	_month_event.visible = name != ""
-	if name != "":
-		_month_event.text = "เทศกาล: " + name
-		_month_event.tooltip_text = ev.get("note", "")
 
 
 ## [0.9.6] ภารกิจประจำเดือน 3 ข้อ · ทำได้ = ✔ + ป้ายแจ้ง (DayLoop.visitor_toast)
@@ -173,6 +190,13 @@ func _relayout() -> void:
 	# ไม่มีอะไรเลย (เช่นหน้าเมนู/ช่วงไม่มีเควสต์ก่อนเปิดร้าน) → ซ่อนทั้งการ์ด
 	_panel.visible = quests or month
 	_shrink.call_deferred()
+	if collapsed:
+		_remember_collapsed.call_deferred()
+
+
+func _remember_collapsed() -> void:
+	if collapsed and _panel and _panel.visible:
+		_collapsed_bottom = _panel.position.y + _panel.get_combined_minimum_size().y
 
 
 ## การ์ดสูงพอดีเนื้อหา (Label ตัดบรรทัดคิดความสูงจริงได้หลังรู้ความกว้าง → ย่อซ้ำเฟรมถัดไป)

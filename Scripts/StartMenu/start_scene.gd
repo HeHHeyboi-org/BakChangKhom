@@ -69,9 +69,10 @@ func _show_intro_choice() -> void:
 	intro_layer.name = "IntroChoice"
 	intro_layer.layer = 50
 	add_child(intro_layer)
+	EventManager.hideUI.call_deferred() # [0.9.8 f] หน้านี้ยังไม่เข้าเกม — ไม่โชว์เวลา/เป้าหมาย/เควสต์ · deferred เพราะ EventManager._on_tutorial_end สั่ง showUI() ต่อจากสัญญาณที่เรียกหน้านี้
 	var dim := ColorRect.new()
 	dim.color = Color(0.06, 0.04, 0.02, 0.88)
-	for n in ["Menu", "Title", "Subtitle", "Logo", "Version", "VersionTag", "StatsButton", "StatsPanel", "FormButton", "FormPanel"]: # เหลือแค่ภาพพื้นหลัง + ตัวละคร
+	for n in ["Menu", "Title", "Subtitle", "Logo", "Version", "VersionTag", "StatsButton", "StatsPanel", "FormButton", "FormPanel", "PlayerBadge", "ProgressButton", "LeaderboardButton"]: # เหลือแค่ภาพพื้นหลัง + ตัวละคร
 		var c := get_node_or_null(NodePath(n)) as CanvasItem
 		if c:
 			c.hide()

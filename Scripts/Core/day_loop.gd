@@ -4357,7 +4357,7 @@ func _avoid_goal_card() -> void:
 		if p.size.y > p.get_combined_minimum_size().y + 1.0:
 			p.reset_size()
 		var y := maxf(base, qb.bottom_y() + 10.0) if has_qb else base
-		if has_qb and y + p.get_combined_minimum_size().y > CARD_BOTTOM and not qb.collapsed:
+		if has_qb and y + p.get_combined_minimum_size().y > CARD_BOTTOM and not qb.collapsed and not bool(qb.get(&"user_open")):
 			qb.set_collapsed(true)
 			_goal_auto_collapsed = true
 			y = maxf(base, qb.bottom_y() + 10.0)
