@@ -78,6 +78,30 @@ func (p PlayerCRUD) Register(router *handler.Router) {
 
 	router.POST("/register", p.register)
 	router.POST("/nickname/{id}", p.nickname)
+	router.POST("/heartbeat/{id}", p.heartbeat) // [0.9.8] สถานะออนไลน์
+}
+
+// POST /heartbeat/{player_id} (body ว่างได้) · [0.9.8] เกมส่งทุก 60 วินาทีขณะเปิดเกมอยู่และหน้าต่างโฟกัส
+// อัปเดต last_ping + last_seen → หน้าแอดมินนับ "ออนไลน์ตอนนี้" = ping ภายใน OnlineWindow
+// 200 = ok · 400 = id ไม่ใช่ UUID · 404 = ยังไม่ได้ /register
+func (p PlayerCRUD) heartbeat(w http.ResponseWriter, req *http.Request) {
+	id := req.PathValue("id")
+	if _, err := uuid.Parse(id); err != nil {
+		writeErrorResponse(w, http.StatusBadRequest, "Player CRUD: invalid uuid 'id' must be UUID")
+		return
+	}
+	now := time.Now()
+	res, err := p.coll.UpdateOne(p.ctx, bson.D{{Key: "player_id", Value: id}},
+		bson.D{{Key: "$set", Value: bson.D{{Key: "last_seen", Value: now}, {Key: "last_ping", Value: now}}}})
+	if err != nil {
+		writeErrorResponse(w, http.StatusInternalServerError, "Player Collection Error: "+err.Error())
+		return
+	}
+	if res.MatchedCount == 0 {
+		writeErrorResponse(w, http.StatusNotFound, "Player CRUD: register first")
+		return
+	}
+	writeJSONResponse(w, http.StatusOK, M{"msg": "ok"})
 }
 
 // NOTE: ความยาวชื่อเล่น (นับตัวอักษร) · ตรงกับ PlayerProfile.NICK_MIN / NICK_MAX ในเกม

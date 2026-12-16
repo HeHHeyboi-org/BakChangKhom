@@ -53,6 +53,8 @@
   .tag.play { color: var(--s-play); border-color: var(--s-play); }
   .tag.stop { color: var(--s-stop); border-color: var(--s-stop); }
   .tag.done { color: var(--good); border-color: var(--good); }
+  .tag.online { color: #fff; background: #2e9e57; border-color: #2e9e57; }
+  .tag.online::before { content: "● "; }
   .tag.guest { color: var(--muted); border-color: var(--line); }
   .empty { color: var(--muted); padding: 24px; text-align: center; }
   #login { max-width: 420px; margin: 80px auto; text-align: center; }
@@ -122,7 +124,7 @@
       <div class="toolbar">
         <input id="q" placeholder="ค้นหารหัสผู้เล่น…">
         <div class="seg" id="filter">
-          <button data-f="all" class="on">ทั้งหมด</button><button data-f="play">กำลังเล่น</button><button data-f="stop">หยุดเล่น</button><button data-f="done">จบเกม</button><button data-f="flag">⚠ น่าสงสัย</button>
+          <button data-f="all" class="on">ทั้งหมด</button><button data-f="online">● ออนไลน์ตอนนี้</button><button data-f="play">ยังเล่นอยู่</button><button data-f="stop">เลิกเล่น</button><button data-f="done">จบเกม</button><button data-f="flag">⚠ น่าสงสัย</button>
         </div>
         <span style="flex:1"></span>
         <button id="csv">ดาวน์โหลด CSV</button>
@@ -170,8 +172,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const nf = (n) => Number(n || 0).toLocaleString("th-TH");
 const dur = (s) => { s = Number(s || 0); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} ชม. ${m} น.` : `${m} น.`; };
 const when = (t) => { if (!t || t.startsWith("0001")) return "-"; const d = new Date(t); return d.toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
-const status = (p) => p.ending ? "done" : (p.idle ? "stop" : "play");
-const STATUS_TEXT = { play: "กำลังเล่น", stop: "หยุดเล่น", done: "จบเกม" };
+// [0.9.8] online = เปิดเกมอยู่ตอนนี้ (heartbeat ทุก 60 วิ ภายใน 2.5 นาที) · play = เข้ามาภายใน 7 วัน · stop = หายไปเกิน 7 วัน = เลิกเล่น
+const status = (p) => p.online ? "online" : p.ending ? "done" : (p.idle ? "stop" : "play");
+const STATUS_TEXT = { online: "ออนไลน์ตอนนี้", play: "ยังเล่นอยู่", stop: "เลิกเล่น (หายไปเกิน 7 วัน)", done: "จบเกม" };
 
 async function api(path) {
   const r = await fetch(path, { headers: { "X-Admin-Key": key } });
@@ -202,9 +205,10 @@ function render() {
   const q = data.quiz || {};
   const tiles = [
     ["ผู้เล่นทั้งหมด", nf(t.players), `ผู้เยี่ยมชม ${nf(t.guests)} คน`],
+    ["ออนไลน์ตอนนี้", nf(t.online), "เปิดเกมอยู่ (อัปเดตทุก 30 วิ)"],
     ["เล่นใน 7 วันล่าสุด", nf(t.active_7d), "มีความเคลื่อนไหว"],
     ["จบเกมแล้ว", nf(t.finished), t.players ? `${Math.round(100 * (t.finished || 0) / t.players)}% ของทั้งหมด` : ""],
-    ["หยุดกลางทาง", nf(t.stopped), "ไม่เข้าเกินเจ็ดวัน"],
+    ["เลิกเล่น", nf(t.stopped), "หายไปเกิน 7 วัน (ยังไม่จบเกม)"],
     ["เวลาเล่นเฉลี่ย", dur(avg), `รวม ${dur(t.play_time)}`],
     ["คำถามความรู้", q.total ? `${Math.round(100 * q.right / q.total)}%` : "-", q.total ? `ถูก ${nf(q.right)} จาก ${nf(q.total)} ข้อ` : "ยังไม่มีข้อมูล"],
     ["คะแนนเฉลี่ย", t.with_save ? nf(Math.round((t.score_sum || 0) / t.with_save)) : "-", `สูงสุด ${nf(Math.max(0, ...players.map((p) => p.score || 0)))}`],
@@ -399,6 +403,10 @@ $("#detail").onclick = (e) => { const b = e.target.closest("button[data-mode]");
 $("#rows").onclick = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) openPlayer(tr.dataset.id); };
 if (location.pathname.endsWith("/admin")) history.replaceState(null, "", location.pathname + "/"); // ให้ลิงก์ api/... ชี้ /admin/api/...
 if (key) load();
+// [0.9.8] อัปเดตสถานะออนไลน์เองทุก 30 วิ (เฉพาะตอนแท็บนี้เปิดดูอยู่ และไม่ได้เปิดรายละเอียดผู้เล่นค้างไว้)
+setInterval(() => {
+  if (document.visibilityState === "visible" && !$("#app").hidden && !$("#drawer").classList.contains("open")) load();
+}, 30000);
 </script>
 </body>
 </html>

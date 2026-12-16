@@ -35,6 +35,9 @@ var achievementsJSON = score.AchievementsJSON
 // ไม่มีความเคลื่อนไหวเกินนี้ = ถือว่า "เลิกเล่น" (ใช้นับจุดที่ผู้เล่นหยุด)
 const idleAfter = 7 * 24 * time.Hour
 
+// [0.9.8] ping ล่าสุด (POST /heartbeat ทุก 60 วิ) ภายในเวลานี้ = "ออนไลน์ตอนนี้"
+const OnlineWindow = 150 * time.Second
+
 type Admin struct {
 	db  *mongo.Database
 	key string
@@ -83,6 +86,7 @@ type playerDoc struct {
 	Guest     bool      `bson:"guest"`
 	FirstSeen time.Time `bson:"first_seen"`
 	LastSeen  time.Time `bson:"last_seen"`
+	LastPing  time.Time `bson:"last_ping,omitempty"` // [0.9.8] heartbeat ล่าสุด
 	Consent   bool      `bson:"consent"`
 	Nickname  string    `bson:"nickname,omitempty"` // [0.9.7] ชื่อบน leaderboard
 	Dev       bool      `bson:"dev"`
@@ -144,6 +148,8 @@ type PlayerRow struct {
 	RankLevel  int       `json:"rank_level"`
 	Ending     string    `json:"ending"`
 	Idle       bool      `json:"idle"` // ไม่มีความเคลื่อนไหวเกิน 7 วัน และยังไม่จบเกม
+	Online     bool      `json:"online"` // [0.9.8] เปิดเกมอยู่ตอนนี้ (heartbeat ภายใน OnlineWindow)
+	LastPing   time.Time `json:"last_ping"`
 	Events     int64     `json:"events"`
 	// [0.9.7] คะแนน + ความสำเร็จ
 	Score         int `json:"score"`
@@ -198,7 +204,7 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 	evStats := a.eventStats(ctx)
 	sum := Summary{
 		GeneratedAt: time.Now(),
-		Totals:      map[string]int{},
+		Totals:      map[string]int{"online": 0},
 		Endings:     map[string]int{},
 		Platforms:   map[string]int{},
 		EventFiles:  a.groupCount(ctx, "file", bson.D{}),
@@ -243,6 +249,8 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		row.Idle = row.Ending == "" && !row.LastSeen.IsZero() && now.Sub(row.LastSeen) > idleAfter
+		row.LastPing = p.LastPing
+		row.Online = !p.LastPing.IsZero() && now.Sub(p.LastPing) <= OnlineWindow
 		row.OnBoard = row.HasSave && row.Nickname != "" && !row.Guest && !row.Dev && p.Consent && row.Board != "hide" && (!row.FlagHard || row.Board == "show")
 		sum.Players = append(sum.Players, row)
 	}
@@ -275,6 +283,9 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 		}
 		if p.Idle {
 			t["stopped"]++
+		}
+		if p.Online {
+			t["online"]++
 		}
 		if p.Platform != "" {
 			sum.Platforms[p.Platform]++

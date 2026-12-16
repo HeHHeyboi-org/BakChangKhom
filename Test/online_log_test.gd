@@ -39,6 +39,11 @@ func _ready() -> void:
 		OnlineLog.flush()
 		await _wait(func() -> bool: return OnlineLog.pending_save.is_empty(), 5.0)
 		_check(OnlineLog.pending_save.is_empty(), "/save ส่งแล้ว")
+		# [0.9.8] สถานะออนไลน์
+		OnlineLog.last_ping_code = 0
+		_check(OnlineLog.heartbeat(true), "ส่ง /heartbeat ได้")
+		await _wait(func() -> bool: return OnlineLog.last_ping_code != 0, 5.0)
+		_check(OnlineLog.last_ping_code >= 200 and OnlineLog.last_ping_code < 300, "/heartbeat ตอบ 2xx (%d)" % OnlineLog.last_ping_code)
 	OnlineLog.queue.clear()
 	OnlineLog._store()
 	OnlineLog.allow_in_tests = false

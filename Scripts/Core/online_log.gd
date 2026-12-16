@@ -11,6 +11,8 @@ const MAX_BATCH := 50
 const MAX_QUEUE := 3000 ## คิวเต็ม = ทิ้งแถวเก่าสุด (ออฟไลน์นานมาก)
 const FLUSH_EVERY := 30.0
 const SAVE_EVERY := 60.0
+## [0.9.8] สถานะออนไลน์: ส่ง POST /heartbeat ทุก 60 วิ ขณะหน้าต่าง/แท็บเกมโฟกัสอยู่ (หน้าแอดมินนับออนไลน์ = ping ภายใน 2.5 นาที)
+const HEARTBEAT_EVERY := 60.0
 
 var queue: Array = []
 var pending_save := { }
@@ -22,6 +24,10 @@ var _t := 0.0
 var _save_t := SAVE_EVERY
 var _sent_batch := 0
 var _backoff := 0.0
+var _ping: HTTPRequest
+var _ping_t := HEARTBEAT_EVERY - 3.0 ## ping แรกไม่นานหลังเปิดเกม
+var _ping_busy := false
+var last_ping_code := 0 ## HTTP code ของ heartbeat ล่าสุด (เทสต์ใช้)
 
 
 func _ready() -> void:
@@ -31,11 +37,19 @@ func _ready() -> void:
 	_http.timeout = 20.0
 	add_child(_http)
 	_http.request_completed.connect(_on_done)
+	_ping = HTTPRequest.new()
+	_ping.timeout = 15.0
+	add_child(_ping)
+	_ping.request_completed.connect(func(_r: int, c: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+		_ping_busy = false
+		last_ping_code = c)
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_store()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_ping_t = HEARTBEAT_EVERY # กลับมาที่เกม → ping ทันที
 
 
 func enabled() -> bool:
@@ -84,6 +98,10 @@ func _zone_suffix() -> String:
 
 
 func _process(delta: float) -> void:
+	_ping_t += delta
+	if _ping_t >= HEARTBEAT_EVERY:
+		_ping_t = 0.0
+		heartbeat()
 	_t += delta
 	_save_t += delta
 	_backoff = maxf(_backoff - delta, 0.0)
@@ -92,6 +110,16 @@ func _process(delta: float) -> void:
 		flush()
 	elif not pending_save.is_empty() and _save_t >= SAVE_EVERY:
 		flush()
+
+
+## [0.9.8] บอกเซิร์ฟเวอร์ว่ายังเปิดเกมอยู่ (เฉพาะตอนหน้าต่างโฟกัส · ไม่ยินยอม/ไม่มีเซิร์ฟเวอร์/เทสต์ = ไม่ส่ง)
+func heartbeat(ignore_focus := false) -> bool:
+	if _ping_busy or not enabled() or _quiet() or PlayerProfile.player_id == "":
+		return false
+	if not ignore_focus and not DisplayServer.window_is_focused():
+		return false
+	_ping_busy = _ping.request(PlayerProfile.server_url() + "/heartbeat/" + PlayerProfile.player_id, ["Content-Type: application/json"], HTTPClient.METHOD_POST, "{}") == OK
+	return _ping_busy
 
 
 ## ส่งชุดถัดไป (ถ้าไม่มีอะไรค้าง/กำลังส่ง = ไม่ทำอะไร)

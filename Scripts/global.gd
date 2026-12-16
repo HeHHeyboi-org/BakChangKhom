@@ -36,3 +36,19 @@ func hideDialog():
 
 func showDialog():
 	dialogShown = true
+
+
+## [0.9.8] ตอนปิดเกม: ล้างแคช static ที่ถือ Resource ไว้ (NpcBook ฯลฯ) → ไม่มี "resources still in use / leaked at exit"
+func _exit_tree() -> void:
+	NpcBook._all.clear()
+	NpcBook._by_key.clear()
+	NpcBook._by_id.clear()
+	RequestBook._all.clear()
+	RequestBook._by_id.clear()
+	ScenarioBook._by_part.clear()
+	ScenarioBook._by_id.clear()
+	EventDirector._all.clear()
+	RankExam._bank.clear()
+	CityBook._tickets.clear()
+	DecorBook._all.clear()
+	DayLoop._sellers.clear()
