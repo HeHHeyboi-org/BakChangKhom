@@ -104,8 +104,14 @@ func _update_list() -> void:
 
 func _process(_d: float) -> void:
 	if _panel and not _leaving:
-		_panel.visible = not DialogScene.visible
+		_panel.visible = not DialogScene.visible and not _shop_window_open() # [0.9.8 i] เปิดร้านค้าอยู่ = ซ่อนกล่อง ออกจากร้านแล้วขึ้นใหม่
 	_update_guide()
+
+
+func _shop_window_open() -> bool:
+	var host := _location_node()
+	var sp: Control = host.get_node_or_null(^"ShopPanel") as Control if host else null
+	return sp != null and sp.visible
 
 
 # ---------------------------------------------------------------- [0.9.8 i · ผู้ใช้ 17 ธ.ค.] สอนไปในตัว: ลูกศรชี้ปุ่มที่ต้องกดต่อ
@@ -174,7 +180,7 @@ func _update_guide() -> void:
 	var target: Control = null
 	var text := ""
 	var host := _location_node()
-	var blocked: bool = _leaving or DialogScene.visible or MapPanel.visible or Global.isInMinigame()
+	var blocked: bool = _leaving or DialogScene.visible or MapPanel.visible or Global.isInMinigame() or _shop_window_open()
 	if host and not blocked:
 		var id := int(SceneRouter.current_id)
 		if id == SceneRouter.VILLAGE and not _seen_shop:

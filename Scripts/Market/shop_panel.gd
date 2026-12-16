@@ -70,7 +70,9 @@ func _show_blocker(on: bool) -> void:
 			_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
 			_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
 			get_parent().add_child(_blocker)
-		get_parent().move_child(_blocker, get_index()) # อยู่ใต้หน้าต่างร้าน · บนทุกอย่างในฉาก
+		# บนทุกอย่างในฉาก แล้วยกหน้าต่างร้านขึ้นเหนือมันอีกที (เปิดรอบสอง blocker ต้องไม่ทับหน้าต่าง)
+		_blocker.move_to_front()
+		move_to_front()
 		_blocker.visible = true
 	elif _blocker and is_instance_valid(_blocker):
 		_blocker.visible = false
@@ -186,8 +188,8 @@ func _fill() -> void:
 			var d := it as ItemDef
 			top = d.card_badge()
 			var left := GameState.stock_left(d)
-			if left >= 0:
-				bottom += " · เหลือ %d" % left
+			if left >= 0: # [0.9.8 i] จำนวนเหลือไปอยู่บรรทัดบน (บรรทัดราคาเดิมยาวจนตกขอบการ์ด)
+				top = ("%s · เหลือ %d" % [top, left]) if top != "" else "เหลือ %d" % left
 			var why := GameState.buy_block_reason(d, 1)
 			if why.begins_with("ล็อก"):
 				tag = "ล็อก"
