@@ -70,7 +70,7 @@ func _ready() -> void:
 	# ---------------- D · ปิดร้าน: คนที่ยังยืนอยู่กลับบ้าน · วันถัดไปคนนัดมาเป็นคิวแรก
 	DayLoop.door_queue.append(DayLoop.door_entry(hw[2]))
 	await _show_card(DayLoop.Card.SHIFT_END)
-	_check(DayLoop._body.text.contains("ลูกค้าหน้าร้าน 1 คนยังไม่ได้คุย") and DayLoop._body.text.contains("นัดไว้วันเปิดร้านถัดไป 2 คน"), "การ์ดปิดร้านบอกคนที่จะกลับบ้าน + คนที่นัดไว้ (%s)" % DayLoop._body.text.replace("\n", " | "))
+	_check(DayLoop._body.text.contains("ยังไม่ได้คุย 1 คน") and DayLoop._faces.visible and DayLoop._body.text.contains("นัดไว้วันเปิดร้านถัดไป 2 คน"), "การ์ดปิดร้านบอกคนที่จะกลับบ้าน + คนที่นัดไว้ (%s)" % DayLoop._body.text.replace("\n", " | "))
 	rep = GameState.reputation
 	ts.end_shift()
 	await _frames(2)

@@ -176,7 +176,8 @@ func _ready() -> void:
 	DayLoop.door_reject()
 	_check(DayLoop.door_queue.size() == n_before - 1 and GameState.reputation == rep + GameState.economy.rep_reject, "ปฏิเสธ → ลูกค้าหน้าประตูกลับไป ชื่อเสียง −1")
 
-	# ล่วงเวลา
+	# ล่วงเวลา ([0.9.8 f] ปิดในเกมจริง · ระบบยังอยู่ → เปิดเฉพาะเทสต์นี้)
+	GameState.economy.overtime_enabled = true
 	ts.set_clock(17 * 60 + 30)
 	DayLoop.add_visitors(2)
 	var j_ot := -1
@@ -205,6 +206,7 @@ func _ready() -> void:
 	await _frames(3)
 	_check(ts.shift == 2 and GameState.money == money_before - DayLoop.ot_slots_now() - 1 * GameState.economy.ot_cost_per_slot,
 		"ปิดร้าน → กะ 2 · จ่ายค่าไฟล่วงเวลา 1 ช่อง ฿30")
+	GameState.economy.overtime_enabled = false
 	_check(DayLoop._card == DayLoop.Card.DOOR and DayLoop.door_queue.size() > 0 and DayLoop.accepted_today == 0, "กะ 2 มีลูกค้าหน้าประตู (%d คน) · โควตาเริ่มใหม่" % DayLoop.door_queue.size())
 
 	# [10 ต.ค.] ย่อกระดาษงาน → เหลือแถบ · กดแถบ → กลับมา

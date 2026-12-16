@@ -1363,6 +1363,7 @@ func record_repair(part_id: StringName, score: int, damaged := false, fee_overri
 		elif delta < 0:
 			add_money(delta, &"damage", label)
 		satisfaction_history.append(sat)
+	gained = roundi(gained * GoldenPib.xp_mult()) # [0.9.8 f] ปิ๊บทองคำ +2%/ตัว
 	add_xp(gained)
 	var rep := 0
 	match grade:

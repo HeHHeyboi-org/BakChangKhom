@@ -34,6 +34,8 @@ enum EmitType {
 # @export var tutorial_state: int = -1
 ## Text that need to show in QuestBoard.
 @export_multiline var quest_text_th: String
+## [0.9.8 f] คัตซีนหลังบทพูดของขั้นนี้จบ (ว่าง = ไม่มี) · &"sleep" = เข้านอน → กลางคืน → เช้าวันใหม่ (SleepCutscene)
+@export var cutscene_after: StringName = &""
 
 var isDone = false
 

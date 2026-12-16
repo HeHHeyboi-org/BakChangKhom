@@ -163,9 +163,23 @@ class_name EconomyConfig extends Resource
 
 
 @export_group("ล่วงเวลา (LEVEL_DESIGN 4.2)")
+## [0.9.8 f · ผู้ใช้ 16 ธ.ค.] ปิดล่วงเวลา (ขมลาออกจากงานเมืองเพราะงานกินชีวิต) — ร้านปิด 18:30 ตรง แล้วเป็นเวลาส่วนตัวตอนเย็น
+## เปิดคืนได้เพื่อทดลอง/เทสต์ (ระบบเดิมยังอยู่ครบ)
+@export var overtime_enabled := false
 @export var ot_cost_per_slot := 30
 ## ล่วงเวลาได้กี่วันต่อบท ([0.2.5] 1 บท = 1 เดือน เปิดร้าน 4 วัน)
 @export var ot_max_per_week := 2
+
+@export_group("ช่วงเย็น + ปิ๊บทองคำ (0.9.8 f)")
+## ช่วงเย็นหลังปิดร้าน: ถึงกี่โมงต้องกลับบ้านนอน
+@export var evening_end_minute := 21 * 60
+## ตลาดวายกี่โมง (ช่วงเย็น)
+@export var market_close_minute := 19 * 60 + 30
+## ช่วงเย็น: เดินย้ายที่ใช้กี่เทิร์น
+@export var evening_walk_slots := 1
+## ปิ๊บทองคำ: เจอแต่ละตัว = XP จากงานซ่อม +กี่ % · ครบชุด = XP ทุกเช้าวันเปิดร้าน
+@export var golden_pib_xp_bonus := 0.02
+@export var golden_pib_daily_xp := 30
 
 @export_group("ชื่อเสียง (GAME_REDESIGN 7.3)")
 @export var reputation_start := 20

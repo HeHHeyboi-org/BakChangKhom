@@ -10,6 +10,7 @@ dialog_file = "res://Assets/Dialog/Chapter1ReturnHome.txt"
 bg_name = "uid://dvdbswncu5tnq"
 chars = Array[String](["ขม", "ยาย"])
 quest_text_th = "คุยกับยาย"
+cutscene_after = &"sleep"
 metadata/_custom_type_script = "uid://b8ve2y18gu4uw"
 
 [sub_resource type="Resource" id="Resource_42x1i"]

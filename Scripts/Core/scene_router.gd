@@ -8,6 +8,9 @@ enum LocationID {
 	MARKET,
 	VILLAGE, ## [Claude 9 ต.ค. 2569] หน้าบ้าน (ทางผ่านบ้าน ↔ ร้าน) — ต่อท้าย enum ไม่ให้เลขเดิมเลื่อน
 	CITY, ## [0.9.5] เมือง (ไปได้ตั้งแต่บท 11 · ใช้ทั้งวันเปิดร้าน — DayLoop.city_trip)
+	SCHOOL, ## [0.9.8 f] โรงเรียน (PlaceScene · อีเวนต์งานเหมา/แข่งประกอบคอม)
+	TEMPLE, ## [0.9.8 f] วัด (อีเวนต์บุญบั้งไฟ)
+	SALA, ## [0.9.8 f] ลานกิจกรรม/ศาลาประชาคม (คลาสคอมผู้สูงอายุ)
 }
 const HOME = LocationID.HOME
 const ROOM = LocationID.ROOM
@@ -16,6 +19,9 @@ const WORKBENCH = LocationID.WORKBENCH
 const MARKET = LocationID.MARKET
 const VILLAGE = LocationID.VILLAGE
 const CITY = LocationID.CITY
+const SCHOOL = LocationID.SCHOOL
+const TEMPLE = LocationID.TEMPLE
+const SALA = LocationID.SALA
 
 signal location_changed(id: LocationID)
 signal overlay_closed(scene_path: String, result: Variant)
@@ -28,6 +34,9 @@ const LOCATIONS := {
 	MARKET: "res://Scene/Location/Market.tscn",
 	VILLAGE: "res://Scene/Location/Village.tscn",
 	CITY: "res://Scene/Location/City.tscn",
+	SCHOOL: "res://Scene/Location/School.tscn",
+	TEMPLE: "res://Scene/Location/Temple.tscn",
+	SALA: "res://Scene/Location/Sala.tscn",
 }
 
 var overlay_stack: CanvasLayer

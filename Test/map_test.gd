@@ -10,9 +10,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	# ---- แผนที่
 	var cards: Array = MapPanel.cards.get_children().filter(func(c): return c is MapCard)
-	_check(cards.size() == 5, "แผนที่มี 5 สถานที่ (%d)" % cards.size())
+	_check(cards.size() == 8, "แผนที่มี 8 สถานที่ ([0.9.8 f] + โรงเรียน · วัด · ลานกิจกรรม) (%d)" % cards.size())
 	var names: Array = cards.map(func(c): return c.title)
-	_check(names == ["บ้าน", "หน้าบ้าน", "ร้านช่างขม", "ตลาด", "เมือง"], "ชื่อสถานที่ %s" % [names])
+	_check(names == ["บ้านยาย", "หน้าบ้าน", "ร้านช่างขม", "ตลาด", "ท่ารถ · ไปเมือง", "โรงเรียน", "วัด", "ลานกิจกรรม"], "ชื่อสถานที่ %s" % [names])
 	_check(cards.all(func(c): return c.thumbnail != null), "ทุกการ์ดมีรูป")
 	_check(MapPanel.card_for(SceneRouter.MARKET) != null and MapPanel.get_node("Root/Cards/City").locked, "เมืองล็อก")
 	_check(MapPanel.card_for(SceneRouter.CITY) == MapPanel.get_node("Root/Cards/City"), "[0.9.5] การ์ดเมืองไปฉาก CITY (ไม่ใช่ตลาด)")
@@ -20,7 +20,7 @@ func _ready() -> void:
 	MapPanel.show()
 	await _frames(3)
 	_check(MapPanel.get_node("Root/Cards/Home").is_here and MapPanel.get_node("Root/Cards/Home/Here").visible, "การ์ดบ้านขึ้น 'อยู่ที่นี่'")
-	_check(MapPanel.here_label.text == "ตอนนี้อยู่: บ้าน", "แถบล่าง: %s" % MapPanel.here_label.text)
+	_check(MapPanel.here_label.text == "ตอนนี้อยู่: บ้านยาย", "แถบล่าง: %s" % MapPanel.here_label.text)
 	_check(not PauseMenu.can_pause(), "เปิดแผนที่อยู่ → Esc ไม่เปิดเมนูพัก")
 	await _shot("map")
 	MapPanel._on_card_hovered(MapPanel.get_node("Root/Cards/Shop"), true)

@@ -10,6 +10,9 @@
 [ext_resource type="Texture2D" uid="uid://c2metihkcgy25" path="res://Assets/Map/loc_shop.jpg" id="t2"]
 [ext_resource type="Texture2D" uid="uid://cgj2ewh5n5luw" path="res://Assets/Map/loc_market.jpg" id="t3"]
 [ext_resource type="Texture2D" uid="uid://kwmwe4skk7yk" path="res://Assets/Map/loc_city.jpg" id="t4"]
+[ext_resource type="Texture2D" path="res://Assets/Map/loc_school.jpg" id="t5"]
+[ext_resource type="Texture2D" path="res://Assets/Map/loc_temple.jpg" id="t6"]
+[ext_resource type="Texture2D" path="res://Assets/Map/loc_sala.jpg" id="t7"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_btn.png" id="skin_btn"]
 [ext_resource type="Texture2D" path="res://Assets/UI/Skin/skin_paper.png" id="skin_paper"]
 
@@ -108,31 +111,34 @@ mouse_filter = 2
 
 [node name="Home" parent="Root/Cards" unique_id=1540984636 instance=ExtResource("2_card")]
 layout_mode = 0
-offset_left = 110.0
-offset_top = 280.0
-offset_right = 320.0
-offset_bottom = 430.0
-title = "บ้าน"
+scale = Vector2(0.82, 0.82)
+offset_left = 40.0
+offset_top = 408.0
+offset_right = 250.0
+offset_bottom = 558.0
+title = "บ้านยาย"
 thumbnail = ExtResource("t0")
-hint = "บ้านของขมกับยาย — กลับไปพักหรือคุยกับยายได้"
+hint = "บ้านของขมกับยาย อยู่ในรั้วเดียวกับร้าน — กลับไปพักหรือคุยกับยายได้"
 
 [node name="Village" parent="Root/Cards" unique_id=1951956186 instance=ExtResource("2_card")]
 layout_mode = 0
-offset_left = 330.0
-offset_top = 75.0
-offset_right = 540.0
-offset_bottom = 225.0
+scale = Vector2(0.82, 0.82)
+offset_left = 226.0
+offset_top = 408.0
+offset_right = 436.0
+offset_bottom = 558.0
 title = "หน้าบ้าน"
 location = 5
 thumbnail = ExtResource("t1")
-hint = "ถนนหน้าบ้าน ทางผ่านระหว่างบ้านกับร้าน"
+hint = "ลานหน้าบ้านยาย ทางเข้าร้านกับบ้านอยู่ตรงนี้"
 
 [node name="Shop" parent="Root/Cards" unique_id=77106188 instance=ExtResource("2_card")]
 layout_mode = 0
-offset_left = 440.0
-offset_top = 305.0
-offset_right = 650.0
-offset_bottom = 455.0
+scale = Vector2(0.82, 0.82)
+offset_left = 412.0
+offset_top = 408.0
+offset_right = 622.0
+offset_bottom = 558.0
 title = "ร้านช่างขม"
 location = 1
 thumbnail = ExtResource("t2")
@@ -140,10 +146,11 @@ hint = "ร้านซ่อมคอมพิวเตอร์ของเร
 
 [node name="Market" parent="Root/Cards" unique_id=218879047 instance=ExtResource("2_card")]
 layout_mode = 0
-offset_left = 685.0
-offset_top = 65.0
-offset_right = 895.0
-offset_bottom = 215.0
+scale = Vector2(0.82, 0.82)
+offset_left = 540.0
+offset_top = 84.0
+offset_right = 750.0
+offset_bottom = 234.0
 title = "ตลาด"
 location = 4
 thumbnail = ExtResource("t3")
@@ -151,16 +158,53 @@ hint = "ตลาดในหมู่บ้าน มีแผงขายข�
 
 [node name="City" parent="Root/Cards" unique_id=895762316 instance=ExtResource("2_card")]
 layout_mode = 0
-offset_left = 775.0
-offset_top = 270.0
-offset_right = 985.0
-offset_bottom = 420.0
-title = "เมือง"
+scale = Vector2(0.82, 0.82)
+offset_left = 930.0
+offset_top = 90.0
+offset_right = 1140.0
+offset_bottom = 240.0
+title = "ท่ารถ · ไปเมือง"
 location = 6
 thumbnail = ExtResource("t4")
-hint = "ในเมืองมีออฟฟิศเก่าของขม ร้านอะไหล่ใหญ่ กับร้านกาแฟที่คนทำงานออนไลน์ ไปแล้วร้านปิดทั้งวันนะ"
+hint = "ขึ้นรถสองแถวไปในเมือง · ในเมืองมีออฟฟิศเก่าของขม ร้านอะไหล่ใหญ่ กับร้านกาแฟที่คนทำงานออนไลน์ ไปแล้วร้านปิดทั้งวันนะ"
 locked = true
 locked_text = "ขมยังไม่พร้อมกลับไป"
+
+[node name="School" parent="Root/Cards" instance=ExtResource("2_card")]
+layout_mode = 0
+scale = Vector2(0.82, 0.82)
+offset_left = 52.0
+offset_top = 84.0
+offset_right = 262.0
+offset_bottom = 234.0
+title = "โรงเรียน"
+location = 7
+thumbnail = ExtResource("t5")
+hint = "โรงเรียนประจำหมู่บ้าน ครูกับ ผอ. อยู่ที่นี่ เด็ก ๆ เรียนคาบคอมกันในห้องนี้"
+
+[node name="Temple" parent="Root/Cards" instance=ExtResource("2_card")]
+layout_mode = 0
+scale = Vector2(0.82, 0.82)
+offset_left = 292.0
+offset_top = 70.0
+offset_right = 502.0
+offset_bottom = 220.0
+title = "วัด"
+location = 8
+thumbnail = ExtResource("t6")
+hint = "วัดประจำหมู่บ้าน ยายมาทำบุญตอนเช้า งานบุญประจำปีจัดที่นี่"
+
+[node name="Sala" parent="Root/Cards" instance=ExtResource("2_card")]
+layout_mode = 0
+scale = Vector2(0.82, 0.82)
+offset_left = 720.0
+offset_top = 250.0
+offset_right = 930.0
+offset_bottom = 400.0
+title = "ลานกิจกรรม"
+location = 9
+thumbnail = ExtResource("t7")
+hint = "ศาลาประชาคม ผู้ใหญ่บ้านนัดประชุมที่นี่ เด็ก ๆ มาเล่นหลังเลิกเรียน"
 
 [node name="Speech" type="PanelContainer" parent="Root" unique_id=800969832]
 layout_mode = 0

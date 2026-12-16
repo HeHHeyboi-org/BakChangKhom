@@ -190,6 +190,9 @@ var _demo_ack := false
 var _demo_banner: Control
 var _demo_layer: CanvasLayer
 var _demo_card: PanelContainer
+var _end_dim: ColorRect ## [0.9.8 f] พื้นมืดหลังการ์ดฉากจบ
+var _panel_hide: Button
+var _faces: HFlowContainer
 var _demo_badge: Button
 var _working := false # กำลังคุยกับลูกค้า / อยู่ในมินิเกม
 var _shop_time := 0.0
@@ -240,6 +243,7 @@ const HIDEABLE := [Card.DOOR, Card.JOB_FORCED, Card.RESULT, Card.SHIFT_END]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GoldenPib.attach.call_deferred() # [0.9.8 f] ปิ๊บทองคำซ่อนตามฉาก
 	_build_ui()
 	_validate()
 	_connect.call_deferred()
@@ -697,6 +701,9 @@ func _on_shift_started(_month: int, week: int, shift_in_week: int) -> void:
 	_plan_gifts(ts) # [0.8.0 ขั้น G] วันเปิดร้านวันสุดท้ายของปี
 	_door_tick = ts.current_minute
 	_plan_visitors(ts)
+	if GoldenPib.complete() and not quiet: # [0.9.8 f] ปิ๊บทองคำครบชุด = XP ทุกเช้า
+		GameState.add_xp(_econ().golden_pib_daily_xp)
+		_toast("ปิ๊บทองคำบนชั้นที่บ้านส่องแสง", "XP +%d" % _econ().golden_pib_daily_xp)
 	if quiet: # [0.7.0] บอท: การ์ดตอนเปิดร้าน (บูธ · งานเหมา · แข่ง · ยายไม่สบาย) ตัดสินทันที
 		_tick_events(ts)
 	_board_dirty = true
@@ -899,6 +906,9 @@ func _on_repair_recorded(result: Dictionary) -> void:
 		if int(aff["tip"]) > 0:
 			result["money"] = int(result.get("money", 0)) + int(aff["tip"])
 	_log_scenario(c, result)
+	if c and not result.has("who"): # [0.9.8 f] หน้าปิดร้านโชว์หน้าลูกค้า
+		result = result.duplicate()
+		result["who"] = c.customer
 	current_job = { }
 	last_result = result
 	_result_pending = true
@@ -1146,6 +1156,43 @@ var bot_event_pick := Callable()
 var last_race: Dictionary = { }
 var _race_start := 0
 const HEAT_SCENARIOS := { &"mb_m1_paste": 2.0, &"mb_m2_clip": 2.0, &"gpu_g1_dust": 2.0, &"gpu_g5_fan": 2.0 }
+## [0.9.8 f · ผู้ใช้ 16 ธ.ค.] อีเวนต์ที่ผูกกับสถานที่ (ฉาก PlaceScene) — การ์ดชวนยังขึ้นที่ร้านตอนเปิดร้าน หรือไปกดหมุดที่สถานที่ก็ได้
+## เลือก "ไป" = เดินไปที่นั่น (ตอบคำถาม/แข่งที่นั่น) แล้วกลับร้านตอนจบ · งานเหมาโรงเรียน = เครื่องมาที่ร้าน (ไม่ต้องเดินไป)
+const EVENT_PLACE := { &"cal_rocket": SceneRouter.TEMPLE, &"act_sala": SceneRouter.SALA, &"cal_school": SceneRouter.SCHOOL, &"cal_race": SceneRouter.SCHOOL }
+const EVENT_TRAVEL := [&"cal_rocket", &"act_sala", &"cal_race"]
+## กำลังเดินไป/กลับเพราะอีเวนต์ (ไม่คิดเวลาเดินซ้ำ)
+var _event_travel := false
+
+
+## การ์ดอีเวนต์ที่ยังไม่เปิดของสถานที่นี้ (หมุดในฉาก/แผนที่) · null = ไม่มี
+func place_event(place: int) -> ShopEvent:
+	for c in event_cards:
+		if int(EVENT_PLACE.get(c.id, -1)) == place:
+			return EventDirector.by_id(c.id)
+	return null
+
+
+## กดหมุดอีเวนต์ในฉากสถานที่ → เปิดการ์ด (ไม่ต้องรอเวลาการ์ด)
+func place_event_open(place: int) -> bool:
+	if not event_state.is_empty() or _working or _result_pending:
+		return false
+	for i in event_cards.size():
+		if int(EVENT_PLACE.get(event_cards[i].id, -1)) == place:
+			var c: Dictionary = event_cards[i]
+			event_cards.remove_at(i)
+			return event_open(EventDirector.by_id(c.id))
+	return false
+
+
+func _event_should_travel(e: ShopEvent, decided: String) -> bool:
+	return not quiet and e != null and e.id in EVENT_TRAVEL and Array(e.choices).find(decided) == 0 \
+		and SceneRouter.current_id != int(EVENT_PLACE.get(e.id, -1))
+
+
+func _travel_to(id: int) -> void:
+	_event_travel = true
+	await SceneRouter.go(id)
+	_event_travel = false
 
 
 func event_has(id: StringName) -> bool:
@@ -1332,7 +1379,9 @@ func _tick_events(ts: TimeSystem) -> void:
 
 ## การ์ดอีเวนต์ที่ถึงเวลาแล้ว (เรียกจาก _process หลังเรื่องส่วนตัว)
 func _maybe_event(want: Card) -> bool:
-	if event_cards.is_empty() or not event_state.is_empty() or quiet or _working or _result_pending or not _in_shop() or Global.in_minigame or DialogScene.visible:
+	if event_cards.is_empty() or not event_state.is_empty() or quiet or _working or _result_pending or Global.in_minigame or DialogScene.visible:
+		return false
+	if not _in_shop() and SceneRouter.current_id != int(EVENT_PLACE.get(event_cards[0].id, -2)): # [0.9.8 f] หรืออยู่ที่สถานที่ของอีเวนต์
 		return false
 	if want not in [Card.DOOR, Card.NONE, Card.JOB_FORCED]:
 		return false
@@ -1494,6 +1543,7 @@ func event_finish() -> void:
 	var ts := _ts()
 	var econ := _econ()
 	var st: Dictionary = GameState.event_state
+	var back := not quiet and go and e.id in EVENT_TRAVEL and SceneRouter.current_id == int(EVENT_PLACE.get(e.id, -1)) and _loop_active()
 	match e.id:
 		&"cal_rocket":
 			if go:
@@ -1528,6 +1578,8 @@ func event_finish() -> void:
 					if n.is_student() and not n.is_group() and int(GameState.npc_affinity.get(n.id, 0)) > 0:
 						GameState.add_affinity(n.id, 1, &"kids")
 				st["kids_good"] = int(st.get("kids_good", 0)) + 1
+	if back: # [0.9.8 f] จบงานที่สถานที่ → กลับร้าน
+		await _travel_to(SceneRouter.ROOM)
 	_working = false
 	_board_dirty = true
 	_achievements_check()
@@ -1974,6 +2026,12 @@ func request_answer(text: String) -> Dictionary:
 
 func _on_request_card_done() -> void:
 	if not event_state.is_empty():
+		if int(event_state.step) == 0 and bool(event_state.answered) and _event_should_travel(event_state.ev, String(event_state.decided)):
+			_request_card.hide()
+			await _travel_to(int(EVENT_PLACE[(event_state.ev as ShopEvent).id])) # [0.9.8 f] ไปทำที่สถานที่จริง
+			if event_state.is_empty() or not is_instance_valid(_request_card):
+				return
+			_request_card.show()
 		if bool(event_state.answered) and int(event_state.step) < (event_state.quiz as Array).size():
 			event_state["step"] = int(event_state.step) + 1
 			event_state["answered"] = false
@@ -2088,7 +2146,7 @@ func job_fit(c: CustomerCase) -> StringName:
 	var need := job_slots(c) * TimeSystem.SLOT_MIN
 	if need <= ts.remaining_work_minutes(false):
 		return &"ok"
-	var ot_ok := _ot_this_shift or ot_this_week < _econ().ot_max_per_week
+	var ot_ok := _econ().overtime_enabled and (_ot_this_shift or ot_this_week < _econ().ot_max_per_week) # [0.9.8 f] ปิดล่วงเวลา
 	if ot_ok and need <= ts.remaining_work_minutes(true):
 		return &"ot"
 	return &"no"
@@ -2723,6 +2781,100 @@ func ot_slots_now() -> int:
 	return ceili((ts.current_minute - TimeSystem.CLOSE) / float(TimeSystem.SLOT_MIN))
 
 
+# ---------------------------------------------------------------- [0.9.8 f · ผู้ใช้ 16 ธ.ค.] ช่วงเย็น (ไม่มีล่วงเวลา)
+## ปิดร้าน 18:30 → เวลาส่วนตัวถึง evening_end_minute (21:00): เดินเที่ยว/คุยกับคน/ซื้อของ (ซ่อมไม่ได้) → ยายเรียกกลับบ้านนอน
+## เดินย้ายที่ใช้ evening_walk_slots · ตลาดวาย market_close_minute · ปุ่ม "กลับบ้านนอนเลย" ข้ามได้ตลอด (EveningMode)
+var evening_active := false
+var _evening: EveningMode
+var _evening_warned := false
+## เทสต์อยากลองช่วงเย็นจริง (ปกติฉากใต้ res://Test/ ข้ามช่วงเย็นไปนอนเลย)
+var evening_in_tests := false
+
+
+func evening_available() -> bool:
+	if quiet or demo_over or _game_over or _econ().evening_end_minute <= TimeSystem.CLOSE:
+		return false
+	if not evening_in_tests and _launched_from_test():
+		return false
+	return true
+
+
+## เกมเปิดจากซีนเทสต์ (res://Test/…) — ดูจาก current_scene และพารามิเตอร์ตอนเปิด (บางเทสต์ทำ current_scene หาย)
+func _launched_from_test() -> bool:
+	var cur := get_tree().current_scene
+	if cur and String(cur.scene_file_path).begins_with("res://Test/"):
+		return true
+	for a in OS.get_cmdline_args():
+		if String(a).begins_with("res://Test/"):
+			return true
+	return false
+
+
+func begin_evening() -> void:
+	var ts := _ts()
+	if ts == null:
+		end_shift()
+		return
+	if ts.current_minute < TimeSystem.CLOSE:
+		ts.set_clock(TimeSystem.CLOSE) # ปิดร้านก่อนเวลา = พักตั้งแต่เย็น
+	evening_active = true
+	_evening_warned = false
+	_close_requested = false
+	_hide()
+	_evening = EveningMode.new()
+	add_child(_evening)
+	_evening.go_to_bed.connect(finish_evening)
+	_toast("เลิกงานแล้ว · เวลาส่วนตัวของขม", "เดินเล่น คุยกับคน ซื้อของได้ถึง %s · แล้วกลับบ้านนอน" % TimeSystem.clock_text(_econ().evening_end_minute))
+	autosave.call_deferred()
+
+
+## ช่วงเย็น: ย้ายที่ = ใช้เวลา · เลยเวลานอน = กลับบ้านเอง
+func _evening_walk() -> void:
+	var ts := _ts()
+	if ts == null:
+		return
+	var e := _econ()
+	ts.set_clock(mini(ts.current_minute + e.evening_walk_slots * TimeSystem.SLOT_MIN, e.evening_end_minute))
+	_refresh_place.call_deferred() # คนในฉากตามเวลาหลังเดินมาถึง
+	if ts.current_minute >= e.evening_end_minute:
+		finish_evening.call_deferred(true)
+	elif not _evening_warned and ts.current_minute >= e.evening_end_minute - TimeSystem.SLOT_MIN:
+		_evening_warned = true
+		_toast("ยาย: \"ดึกแล้วนะลูก\"", "อีกเทิร์นเดียวต้องกลับบ้านนอนแล้ว")
+
+
+func _refresh_place() -> void:
+	var slot: Node = SceneRouter.get(&"location_slot")
+	if slot:
+		for n in slot.get_children():
+			if n is PlaceScene and not n.is_queued_for_deletion():
+				n.refresh()
+
+
+func evening_turns_left() -> int:
+	var ts := _ts()
+	return maxi(floori((_econ().evening_end_minute - (ts.current_minute if ts else 0)) / float(TimeSystem.SLOT_MIN)), 0)
+
+
+## จบช่วงเย็น → กลับบ้าน → คัตซีนเข้านอนสั้น → วันถัดไป (end_shift)
+func finish_evening(forced := false) -> void:
+	if not evening_active:
+		return
+	evening_active = false
+	if forced:
+		_toast("ยายเรียกกลับบ้านแล้ว", "\"มืดแล้วลูก กลับมานอนเถอะ พรุ่งนี้ต้องเปิดร้าน\"")
+	if is_instance_valid(_evening):
+		_evening.close()
+	_evening = null
+	if SceneRouter.current_id != SceneRouter.HOME:
+		_event_travel = true
+		await SceneRouter.go(SceneRouter.HOME)
+		_event_travel = false
+	var cs := SleepCutscene.play(get_tree().root, true)
+	await cs.finished
+	end_shift()
+
+
 ## (เดิม "เข้านอน") = ปิดร้าน → กะถัดไป
 func sleep() -> void:
 	end_shift()
@@ -2894,7 +3046,7 @@ func _watchdog(delta: float) -> void:
 
 
 func _decide_card() -> Card:
-	if _working or Global.in_minigame or DialogScene.visible or _skipping:
+	if _working or Global.in_minigame or DialogScene.visible or _skipping or evening_active:
 		return Card.NONE
 	if demo_over:
 		return Card.NONE if _demo_ack else Card.DEMO_END
@@ -2958,6 +3110,7 @@ func _show_card(card: Card) -> void:
 		return
 	work_order.visible = false
 	_board_panel.visible = false
+	_layout_day_card(card)
 	_panel.visible = true
 	_secondary.visible = false
 	if month_summary:
@@ -3049,23 +3202,24 @@ func _show_card(card: Card) -> void:
 			# [0.3.0] คนที่ยังยืนหน้าประตู → กลับบ้านตอนปิดร้าน · คนที่นัดไว้มาวันเปิดร้านถัดไป
 			var unserved := door_queue.filter(func(q: Dictionary) -> bool: return not is_pickup(q)).size()
 			var waiting_pickup := door_queue.size() - unserved
-			var board_line := "ลูกค้าหน้าร้าน %d คนยังไม่ได้คุย จะกลับบ้าน (ชื่อเสียง %d)" % [unserved, unserved * _econ().rep_left_unserved] if unserved > 0 else "คุยกับลูกค้าหน้าร้านครบทุกคน"
+			# [0.9.8 f] หน้าลูกค้าของวันแทนตัวเลขยาว ๆ · ข้อความเหลือเฉพาะเรื่องที่ต้องรู้
+			_fill_day_faces(unserved)
+			var notes := PackedStringArray()
+			notes.append("วันนี้ได้ %s฿%d · ชื่อเสียง %d · %s" % ["+" if earned >= 0 else "−", absi(earned), GameState.reputation, GameState.rank_name()])
+			if shift_results.is_empty() and unserved == 0 and walkouts.is_empty():
+				notes.append("วันนี้ยังไม่มีลูกค้า")
+			if unserved > 0:
+				notes.append("ยังไม่ได้คุย %d คน จะกลับบ้าน (ชื่อเสียง %d)" % [unserved, unserved * _econ().rep_left_unserved])
 			if waiting_pickup > 0:
-				board_line += "\nลูกค้ารอรับเครื่อง %d คน — ปิดร้านแล้วส่งมอบให้เลย" % waiting_pickup
-			if not walkouts.is_empty():
-				board_line += "\nรอนานจนเดินกลับ %d คน" % walkouts.size()
+				notes.append("รอรับเครื่อง %d คน — ปิดร้านแล้วส่งมอบให้เลย" % waiting_pickup)
 			if not appointments.is_empty():
-				board_line += "\nนัดไว้วันเปิดร้านถัดไป %d คน" % appointments.size()
-			_body.text = "งานเสร็จวันนี้ %d งาน · รายได้ %s฿%d\n%s%s\nชื่อเสียง %d · %s" % [
-				shift_results.size(),
-				"+" if earned >= 0 else "−",
-				absi(earned),
-				board_line,
-				("\nล่วงเวลา %s · ค่าไฟ ฿%d" % [_cost_text(ot), ot * _econ().ot_cost_per_slot]) if ot > 0 else "",
-				GameState.reputation,
-				GameState.rank_name(),
-			]
+				notes.append("นัดไว้วันเปิดร้านถัดไป %d คน" % appointments.size())
+			if ot > 0:
+				notes.append("ล่วงเวลา %s · ค่าไฟ ฿%d" % [_cost_text(ot), ot * _econ().ot_cost_per_slot])
+			_body.text = "\n".join(notes)
 			_primary.text = "ปิดร้าน → สรุปเดือน" if ts.is_last_shift_of_week() else "ปิดร้าน → วันถัดไป"
+			if evening_available():
+				_primary.text = "ปิดร้าน · เลิกงานไปเดินเล่นตอนเย็น" # [0.9.8 f]
 			if is_demo_last_shift():
 				_primary.text = "ปิดร้าน → จบบทที่ %d" % ts.chapter()
 			if _close_requested and ts.current_minute < TimeSystem.CLOSE:
@@ -3613,13 +3767,16 @@ func _on_location_changed(id) -> void:
 	_last_location = int(id)
 	if prev == SceneRouter.CITY and id != SceneRouter.CITY: # [0.9.5] ออกจากเมือง (ปุ่มกลับบ้าน/แผนที่) = ปิดร้านวันนั้น
 		city_return()
-	if id == SceneRouter.MARKET and prev >= 0 and prev in shop_locations:
-		market_trip()
+	if evening_active and prev >= 0 and int(id) != prev and not _event_travel: # [0.9.8 f] ช่วงเย็น: ย้ายที่ = ใช้เวลา
+		_evening_walk()
+	elif id in [SceneRouter.MARKET, SceneRouter.SCHOOL, SceneRouter.TEMPLE, SceneRouter.SALA] and prev >= 0 and prev in shop_locations and not _event_travel:
+		market_trip(int(id)) # [0.9.8 f] เดินไปโรงเรียน/วัด/ลานกิจกรรม เสียเวลาเท่าไปตลาด
+		_refresh_place.call_deferred()
 	autosave()
 
 
 ## หักเวลาไปตลาด · คืนจำนวนเทิร์นที่ใช้ (0 = ร้านไม่ได้เปิดอยู่ ไม่เสียเวลา)
-func market_trip() -> int:
+func market_trip(place := SceneRouter.MARKET) -> int:
 	var ts := _ts()
 	var e := _econ()
 	if ts == null or e.market_walk_slots <= 0 or not _loop_active() or _game_over or demo_over:
@@ -3632,7 +3789,7 @@ func market_trip() -> int:
 	ts.advance_minutes(n * TimeSystem.SLOT_MIN)
 	ts.snap_to_slot()
 	if visitor_toast:
-		visitor_toast.show_message("เดินไปตลาด ใช้ %s" % TimeSystem.turns_text(n), "ลูกค้าหน้าร้านยังรออยู่ — ซื้อเสร็จรีบกลับนะ")
+		visitor_toast.show_message("เดินไป%s ใช้ %s" % [PlaceBook.NAMES.get(place, "ตลาด"), TimeSystem.turns_text(n)], "ลูกค้าหน้าร้านยังรออยู่ — เสร็จแล้วรีบกลับนะ")
 	return n
 
 
@@ -4158,7 +4315,10 @@ func _on_primary() -> void:
 			_result_pending = false
 			autosave.call_deferred()
 		Card.SHIFT_END:
-			end_shift()
+			if evening_available():
+				begin_evening() # [0.9.8 f] ปิดร้าน → เวลาส่วนตัวตอนเย็น → นอน (end_shift ตอนจบ)
+			else:
+				end_shift()
 		Card.WEEK_SUMMARY:
 			_continue_after_summary()
 		Card.DEMO_END:
@@ -4268,6 +4428,46 @@ func _ensure_ui(layer_name: NodePath, layer_no: int, scene: PackedScene) -> Node
 	return n
 
 
+## [0.9.8 f] แถวหน้าลูกค้าของวันบนการ์ดปิดร้าน: งานที่เสร็จ (หน้าตามความพอใจ + เงิน) · คนที่รอจนเดินกลับ/ยังไม่ได้คุย (จาง)
+func _fill_day_faces(unserved: int) -> void:
+	for ch in _faces.get_children():
+		ch.queue_free()
+	var n := 0
+	for r in shift_results:
+		var who := String(r.get("who", ""))
+		var money := int(r.get("money", 0))
+		var line := ("+฿%d" % money) if money > 0 else ("รอรับเครื่อง" if bool(r.get("shelf", false)) or int(r.get("money_due", 0)) > 0 else ("ส่งคืน" if r.get("gave_up", false) else "฿0"))
+		_faces.add_child(FaceChip.make(who, FaceChip.display_name(who), FaceChip.mood_of(float(r.get("satisfaction", 50))), line, 56))
+		n += 1
+	var gone: Array = walkouts.duplicate()
+	for q in door_queue:
+		if not is_pickup(q) and gone.size() < walkouts.size() + unserved:
+			gone.append((q["case"] as CustomerCase).customer)
+	for who in gone:
+		_faces.add_child(FaceChip.make(String(who), FaceChip.display_name(String(who)), &"sad", "เดินกลับ", 56, true))
+		n += 1
+	_faces.visible = n > 0
+
+
+## [0.9.8 f] การ์ดเดี่ยว: ฉากจบ/จบบท = หน้าใหญ่กลางจอ ตัวใหญ่ · อื่น ๆ = การ์ดข้างขวาเหมือนเดิม
+func _layout_day_card(card: Card) -> void:
+	var big := card in [Card.ENDING, Card.DEMO_END]
+	_faces.visible = false
+	var w := 640.0 if big else (420.0 if card == Card.SHIFT_END else 364.0)
+	_panel.custom_minimum_size = Vector2(w, 0)
+	_body.custom_minimum_size = Vector2(w - 44.0, 0)
+	_title.add_theme_font_size_override("font_size", 32 if big else 22)
+	_body.add_theme_font_size_override("font_size", 19 if big else 17)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if big else HORIZONTAL_ALIGNMENT_LEFT
+	_panel.position.x = (1152.0 - w) * 0.5 if big else 1136.0 - w
+	_panel_hide.visible = not big # ฉากจบไม่ต้องมีปุ่มย่อ
+	_panel.reset_size()
+	_panel.reset_size.call_deferred() # หดให้พอดีเนื้อหาหลังเติมข้อความ
+	_end_dim.visible = big
+	if card == Card.ENDING:
+		EventManager.hideUI() # ฉากจบ: ไม่โชว์เวลา/เป้าหมายทับ
+
+
 func _card_style() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.94, 0.84, 0.66, 0.97)
@@ -4280,11 +4480,18 @@ func _card_style() -> StyleBoxFlat:
 
 func _build_ui() -> void:
 	# การ์ดเดี่ยว (งานด่วน · ผลงาน · ปิดร้าน · สรุปสัปดาห์ · ฉากจบ)
+	# [0.9.8 f] ฉากจบ/จบบท = หน้าใหญ่กลางจอ มีพื้นหลังมืด (ดู _layout_day_card)
+	_end_dim = ColorRect.new()
+	_end_dim.name = "EndDim"
+	_end_dim.color = Color(0.06, 0.035, 0.015, 0.6)
+	_end_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_end_dim.visible = false
+	add_child(_end_dim)
 	_panel = PanelContainer.new()
 	_panel.name = "DayCard"
 	_panel.position = Vector2(772, 120)
 	_panel.custom_minimum_size = Vector2(364, 0)
-	_panel.add_theme_stylebox_override("panel", _card_style())
+	_panel.add_theme_stylebox_override("panel", UISkin.card(Vector4(22, 18, 22, 20))) # [0.9.8 f] ผิวสไตล์ B (กรอบไม้ + กระดาษ) แทนการ์ดสีเรียบ
 	_panel.theme = CARD_THEME # [0.9.6] ปุ่มครีม-น้ำตาลแบบเดียวกับใบรับเครื่อง (เดิมปุ่มเทาของ Godot)
 	add_child(_panel)
 	var box := VBoxContainer.new()
@@ -4297,13 +4504,21 @@ func _build_ui() -> void:
 	_title.add_theme_color_override("font_color", Color(0.35, 0.2, 0.08))
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trow.add_child(_title)
-	trow.add_child(_hide_button())
+	_panel_hide = _hide_button()
+	trow.add_child(_panel_hide)
 	_body = Label.new()
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.custom_minimum_size = Vector2(332, 0)
 	_body.add_theme_font_size_override("font_size", 17)
 	_body.add_theme_color_override("font_color", Color(0.15, 0.12, 0.1))
 	box.add_child(_body)
+	_faces = HFlowContainer.new() # [0.9.8 f] หน้าลูกค้าของวัน (การ์ดปิดร้าน)
+	_faces.name = "Faces"
+	_faces.add_theme_constant_override(&"h_separation", 6)
+	_faces.add_theme_constant_override(&"v_separation", 6)
+	_faces.visible = false
+	box.add_child(_faces)
+	box.move_child(_faces, _body.get_index())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
@@ -4316,6 +4531,9 @@ func _build_ui() -> void:
 	_secondary.focus_mode = Control.FOCUS_NONE
 	_secondary.pressed.connect(_on_secondary)
 	row.add_child(_secondary)
+	UISkin.button(_primary)
+	UISkin.tag_button(_secondary)
+	_panel.visibility_changed.connect(func() -> void: _end_dim.visible = _panel.visible and _card in [Card.ENDING, Card.DEMO_END])
 	_panel.visible = false
 
 	_cards_tab = Button.new()
@@ -4352,6 +4570,11 @@ func _avoid_goal_card() -> void:
 		if p == null or not p.visible:
 			continue
 		any = true
+		if p == _panel and _card in [Card.ENDING, Card.DEMO_END]: # [0.9.8 f] หน้าใหญ่กลางจอ
+			if p.size.y > p.get_combined_minimum_size().y + 1.0:
+				p.reset_size()
+			p.position.y = maxf((648.0 - p.get_combined_minimum_size().y) * 0.5, 40.0)
+			continue
 		var base: float = CARD_Y.get(String(p.name), 100.0)
 		# [0.3.0] Container ไม่หดเอง (ข้อความตัดบรรทัดวัดตอนกว้างยังไม่ถูก → สูงเกินจริง) → หดให้เท่าเนื้อหา
 		if p.size.y > p.get_combined_minimum_size().y + 1.0:
@@ -4533,6 +4756,10 @@ func customer_book_view() -> Dictionary:
 			r["tier"] = "%s (%d)" % [e.affinity_tier_name(tier), GameState.affinity(id)]
 			r["next"] = ("อีก %d แต้มถึง \"%s\"" % [nxt, e.affinity_tier_name(tier + 1)]) if nxt > 0 else "สนิทสุดแล้ว"
 			r["bio"] = n.bio
+			# [0.9.8 f] ที่อยู่ประจำ — รู้เมื่อไปคุยที่สถานที่ (PlaceScene)
+			var hab := PlaceBook.habit_of(n)
+			if hab != "":
+				r["habit"] = ("มักอยู่: " + hab) if PlaceBook.habit_known(id) else "มักอยู่: ??? (ลองไปคุยที่โรงเรียน · วัด · ลานกิจกรรม)"
 			var hist := PackedStringArray()
 			for h in GameState.npc_history.get(id, []):
 				hist.append("%s%s" % [String(h.text), (" (%s)" % TimeSystem.MONTH_NAME[clampi(int(h.ch), 1, 12) - 1]) if int(h.ch) > 0 else ""])

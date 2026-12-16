@@ -28,7 +28,7 @@ func refresh(force := false) -> void:
 	if dl == null:
 		return
 	var v: Dictionary = dl.customer_book_view()
-	var h := [GameState.npc_affinity.hash(), GameState.npc_history.hash(), GameState.npc_stories_seen.hash(), GameState.npc_last_visit.hash()].hash()
+	var h := [GameState.npc_affinity.hash(), GameState.npc_history.hash(), GameState.npc_stories_seen.hash(), GameState.npc_last_visit.hash(), GameState.story_flags.hash()].hash()
 	if h == _last_hash and not force:
 		return
 	_last_hash = h
@@ -69,6 +69,8 @@ func _row(r: Dictionary) -> Control:
 	box.add_child(_label("%s  %s · %s" % [r.get("hearts", ""), r.get("tier", ""), r.get("next", "")], 14, heart, "Hearts"))
 	if bool(r.get("story_ready", false)):
 		box.add_child(_label("♥ มีเรื่องอยากเล่าให้ฟัง — รอตอนมาที่ร้านครั้งหน้า", 13, heart))
+	if String(r.get("habit", "")) != "": # [0.9.8 f] ที่อยู่ประจำ
+		box.add_child(_label(String(r["habit"]), 13, font, "Habit"))
 	box.add_child(_label(String(r.get("history", "")), 13, font, "History"))
 	if String(r.get("stories", "")) != "":
 		box.add_child(_label(String(r["stories"]), 13, font, "Stories"))

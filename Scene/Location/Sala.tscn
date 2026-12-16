@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Location/place_scene.gd" id="1_place"]
+[ext_resource type="Texture2D" path="res://Assets/Background/bg_sala_day.jpg" id="2_bg"]
+
+[node name="Sala" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_place")
+place = 9
+background = ExtResource("2_bg")
+slots = Array[Vector3]([Vector3(180, 612, 290), Vector3(320, 618, 280), Vector3(860, 612, 290), Vector3(990, 618, 280), Vector3(1100, 622, 270)])
+event_pos = Vector2(580, 520)

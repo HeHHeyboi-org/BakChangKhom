@@ -96,6 +96,15 @@ ICONS = {
     # [0.7.0] ปฏิทิน (อีเวนต์)
     "calendar": f'''<rect x="8" y="12" width="48" height="44" rx="5" fill="{CREAM}"/><rect x="8" y="12" width="48" height="12" rx="5" fill="{RED}"/>
 <path d="M20 6v12M44 6v12" stroke-width="4"/><g stroke-width="0" fill="{INK}"><rect x="16" y="30" width="8" height="7"/><rect x="28" y="30" width="8" height="7"/><rect x="40" y="30" width="8" height="7"/><rect x="16" y="42" width="8" height="7"/><rect x="28" y="42" width="8" height="7" fill="{ORANGE}"/></g>''',
+    # [0.9.8 f] หน้าลูกค้าบนหน้าสรุป (พอใจ · เฉย ๆ · ไม่พอใจ) + หัวใจความสนิท
+    "face_happy": f'''<circle cx="32" cy="32" r="26" fill="{GOLD}"/><path d="M20 27c2-4 7-4 9 0M35 27c2-4 7-4 9 0" fill="none" stroke-width="3.5"/>
+<path d="M18 36c5 12 23 12 28 0z" fill="#8a3b22"/><g stroke-width="0" fill="#f29a8a" opacity="0.7"><circle cx="15" cy="35" r="4"/><circle cx="49" cy="35" r="4"/></g>''',
+    "face_ok": f'''<circle cx="32" cy="32" r="26" fill="#f3dc9a"/><g stroke-width="0" fill="{INK}"><circle cx="23" cy="27" r="3.6"/><circle cx="41" cy="27" r="3.6"/></g>
+<path d="M22 42h20" fill="none" stroke-width="3.5"/>''',
+    "face_sad": f'''<circle cx="32" cy="32" r="26" fill="#b9c3cc"/><g stroke-width="0" fill="{INK}"><circle cx="23" cy="28" r="3.6"/><circle cx="41" cy="28" r="3.6"/></g>
+<path d="M21 46c5-8 17-8 22 0" fill="none" stroke-width="3.5"/>''',
+    "heart": f'''<path d="M32 54C12 40 6 30 8 20c2-10 15-13 24-3 9-10 22-7 24 3 2 10-4 20-24 34z" fill="#e0574a"/>
+<path d="M17 20c1-4 5-6 9-5" fill="none" stroke="#ffd2c8" stroke-width="3"/>''',
 }
 
 os.makedirs(OUT, exist_ok=True)

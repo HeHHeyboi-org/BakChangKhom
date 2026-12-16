@@ -182,6 +182,12 @@ func _on_dialog_finish() -> void:
 	var data = event.get_task()
 	if data == null:
 		return
+	if data.isDone && data.action == QuestStep.Action.DIALOG and data.cutscene_after == &"sleep":
+		# [0.9.8 f] เข้านอน → คัตซีนกลางคืน → เช้าวันใหม่ · เลือก "เดินสำรวจต่อ" = เดินดูหมู่บ้านตอนเย็นก่อน (FirstEvening แล้วค่อยนอน)
+		if DialogScene.last_choice.strip_edges() == FirstEvening.EXPLORE_CHOICE:
+			FirstEvening.start(get_tree().root)
+		else:
+			SleepCutscene.play(get_tree().root)
 	if data.isDone && data.action == QuestStep.Action.DIALOG:
 		data = update_event(id)
 		if data == null:

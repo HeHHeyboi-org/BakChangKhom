@@ -24,6 +24,8 @@
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_grandma_worried.png" id="c20"]
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_min_serious.png" id="c21"]
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_amnuay_smile.png" id="c22"]
+[ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_amnuay_nohat.png" id="c13n"]
+[ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_amnuay_smile_nohat.png" id="c22m"]
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_club_phum.png" id="c23"]
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_club_fern.png" id="c24"]
 [ext_resource type="Texture2D" path="res://Assets/CharacterSprite/char_club_oat.png" id="c25"]
@@ -54,6 +56,8 @@ _CharacterMap = {
 "ครู": ExtResource("c12"),
 "ลุงอำนวย": ExtResource("c13"),
 "ลุงอำนวย:happy": ExtResource("c22"),
+"ลุงอำนวย:nohat": ExtResource("c13n"),
+"ลุงอำนวย:happy_nohat": ExtResource("c22m"),
 "ผอ.": ExtResource("c14"),
 "เด็ก": ExtResource("c15"),
 "เด็กคนหนึ่ง": ExtResource("c15"),

@@ -4,6 +4,8 @@ class_name CautionMarker extends Control
 @export var trackEvents: Dictionary[EventManager.EventID, PackedByteArray]
 
 var cur_id: EventManager.EventID = EventManager.EventID.NONE
+## [0.9.8 f] true = ซ่อนหมุดเควสต์ทั้งหมดชั่วคราว (เย็นวันแรก FirstEvening)
+static var suppressed := false
 signal caution_press(EventID, Event)
 
 ## [0.9.8 f] หมุดเควสต์ลอยขึ้นลงเบา ๆ ให้เห็นชัดว่ากดได้ (ภาพใหม่ caution*.png = หมุดทอง "!")
@@ -40,11 +42,11 @@ func checkTrackEvent(id: EventManager.EventID, event: Event) -> void:
 	if has_step:
 		cur_id = id
 
-	self.visible = has_step
+	self.visible = has_step and not suppressed
 
 
 func _on_pressed() -> void:
-	if not self.visible:
+	if not self.visible or suppressed:
 		return
 	# cur_id จะถูกตั้งใน checkTrackEvent เท่านั้น ถ้ายังเป็น NONE แปลว่าโดนกดก่อนที่
 	# marker จะผูกกับ event ใด ๆ — eventMap[NONE] ไม่มีคีย์นี้ จะ crash

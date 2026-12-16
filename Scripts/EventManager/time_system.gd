@@ -431,6 +431,10 @@ func updateTime() -> void:
 	elif current_minute >= CLOSE:
 		col = Color.SALMON
 		txt = "ล่วงเวลา" if current_minute > CLOSE else "ปิดร้าน"
+		var dl := get_node_or_null(^"/root/DayLoop")
+		if dl and bool(dl.get(&"evening_active")): # [0.9.8 f] ช่วงเย็น (ไม่มีล่วงเวลา)
+			txt = "ช่วงเย็น"
+			col = Color(0.35, 0.3, 0.6)
 	else:
 		match cur_period:
 			TIME.NOON:
@@ -466,6 +470,10 @@ func _update_turns() -> void:
 	elif current_minute >= CLOSE:
 		col = Color(0.75, 0.15, 0.1)
 		txt = "ล่วงเวลา" if current_minute > CLOSE else "ปิดร้าน"
+		var dl := get_node_or_null(^"/root/DayLoop")
+		if dl and bool(dl.get(&"evening_active")): # [0.9.8 f] ช่วงเย็น (ไม่มีล่วงเวลา)
+			txt = "ช่วงเย็น"
+			col = Color(0.35, 0.3, 0.6)
 	elif n <= 4:
 		col = Color(0.66, 0.3, 0.02)
 	timeText.add_theme_color_override("font_color", col)

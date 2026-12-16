@@ -12,7 +12,7 @@ signal card_hovered(card: MapCard, on: bool)
 		title = v
 		_apply()
 ## ฉากปลายทาง (ตรงกับ SceneRouter.LocationID)
-@export_enum("บ้าน:0", "ร้านช่างขม:1", "Workshop:2", "Workbench:3", "ตลาด:4", "หน้าบ้าน:5", "เมือง:6") var location := 0
+@export_enum("บ้าน:0", "ร้านช่างขม:1", "Workshop:2", "Workbench:3", "ตลาด:4", "หน้าบ้าน:5", "เมือง:6", "โรงเรียน:7", "วัด:8", "ลานกิจกรรม:9") var location := 0
 ## รูปสถานที่
 @export var thumbnail: Texture2D:
 	set(v):
@@ -38,7 +38,12 @@ var is_here := false:
 		_apply()
 
 
+## [0.9.8 f] ขนาดปกติของการ์ด (ตั้ง scale ใน Inspector ได้ · ชี้แล้วขยาย ×1.07 จากค่านี้)
+var base_scale := Vector2.ONE
+
+
 func _ready() -> void:
+	base_scale = scale
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -75,5 +80,5 @@ func _on_hover(on: bool) -> void:
 		return
 	pivot_offset = size / 2.0
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector2.ONE * (1.07 if on and not locked else 1.0), 0.12)
+	tw.tween_property(self, "scale", base_scale * (1.07 if on and not locked else 1.0), 0.12)
 	card_hovered.emit(self, on)
