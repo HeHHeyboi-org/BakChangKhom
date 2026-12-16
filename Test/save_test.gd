@@ -9,7 +9,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await get_tree().process_frame
 	SaveGame.allow_in_tests = true
-	var backup := FileAccess.get_file_as_string(SaveGame.PATH) if SaveGame.exists() else ""
+	var backup := SaveGame.read_text() if SaveGame.exists() else ""
 	SaveGame.clear()
 	_check(not SaveGame.exists() and SaveGame.info().is_empty(), "ไม่มีเซฟ")
 	Global.on_start = false
@@ -145,7 +145,21 @@ func _ready() -> void:
 	DayLoop.assign_parts(false)
 	GameState.order_online([[load("res://Resources/Shop/fan_cpu.tres"), 1]])
 	var key_b := ob.key
-	_check(SaveGame.save() and int(JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH)).get("version", 0)) == SaveGame.VERSION, "บันทึกเป็น VERSION %d" % SaveGame.VERSION)
+	_check(SaveGame.save() and int(JSON.parse_string(SaveGame.read_text()).get("version", 0)) == SaveGame.VERSION, "บันทึกเป็น VERSION %d" % SaveGame.VERSION)
+	# [0.9.7] ไฟล์เซฟเข้ารหัส
+	_check(SaveGame.is_encrypted() and not FileAccess.get_file_as_string(SaveGame.PATH).contains("money"), "[0.9.7] ไฟล์เซฟเข้ารหัส (เปิดด้วย Notepad ไม่เห็นตัวเลข)")
+	_check(SaveGame.plain_ok({ "version": 11 }, false) and not SaveGame.plain_ok({ "version": 12 }, false) and SaveGame.plain_ok({ "version": 12 }, true), "[0.9.7] เซฟข้อความ ≤ v11 รับ (ย้ายเซฟเก่า) · v12 ไม่เข้ารหัส = แก้มือ ไม่รับ (ยกเว้น editor)")
+	var good := FileAccess.get_file_as_bytes(SaveGame.PATH)
+	var bad := good.duplicate()
+	bad[40] = bad[40] ^ 0x5A # ในเนื้อข้อมูล (หลังหัวไฟล์ 32 ไบต์) · ไบต์ท้ายสุดเป็น padding ไม่ถูกตรวจ
+	var tf := FileAccess.open(SaveGame.PATH, FileAccess.WRITE)
+	tf.store_buffer(bad)
+	tf.close()
+	_check(SaveGame.read_text() == "" and SaveGame.info().is_empty() and FileAccess.file_exists("user://save_broken.bin"), "[0.9.7] แก้ไบต์ในไฟล์เข้ารหัส → อ่านไม่ได้ (ไม่โหลดค่าที่ถูกแก้) · เก็บสำเนาไว้ save_broken.bin")
+	tf = FileAccess.open(SaveGame.PATH, FileAccess.WRITE)
+	tf.store_buffer(good)
+	tf.close()
+	_check(int(SaveGame.read_dict().get("version", 0)) == SaveGame.VERSION, "[0.9.7] คืนไฟล์เดิม → อ่านได้")
 	DayLoop.shelf = RepairShelf.new(GameState.economy)
 	GameState.shelf_slots = 2
 	GameState.inventory.clear()
@@ -162,7 +176,7 @@ func _ready() -> void:
 	GameState.inventory.clear()
 	GameState.pending_orders.clear()
 	_check(SaveGame.save(), "-")
-	var v4: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH))
+	var v4: Dictionary = JSON.parse_string(SaveGame.read_text())
 	v4["version"] = 4
 	for k in v4:
 		if v4[k] is Dictionary and (v4[k] as Dictionary).has("shelf"):
@@ -177,7 +191,7 @@ func _ready() -> void:
 	f4.store_string(JSON.stringify(v4))
 	f4.close()
 	_check(not SaveGame.is_old_version() and SaveGame.load_into() >= 0 and DayLoop.shelf.orders.size() == 1 and DayLoop.shelf.orders[0].key != "", "เซฟ v4 (0.3.0) ยังโหลดได้ · ใบรับเครื่องเดิมได้รหัสใหม่")
-	var v3: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH))
+	var v3: Dictionary = JSON.parse_string(SaveGame.read_text())
 	v3["version"] = 3
 	for k in v3:
 		if v3[k] is Dictionary and (v3[k] as Dictionary).has("door"):

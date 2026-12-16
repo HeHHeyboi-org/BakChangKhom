@@ -10,8 +10,8 @@ class_name QuestBoard extends CanvasLayer
 ## ความถี่อัปเดตเป้าเดือน (วินาที) — อ่านจาก GameState/TimeSystem ตรง ๆ ไม่ต้องต่อสัญญาณ
 @export var refresh_interval := 0.5
 
-const COL_TODO := Color(0.25, 0.16, 0.1) ## [0.9.6] การ์ดครีม (เดิมพื้นเทาเข้ม)
-const COL_DONE := Color(0.18, 0.5, 0.2)
+const COL_TODO := Color(0.17, 0.1, 0.05) ## [0.9.7] เข้มขึ้นให้อ่านง่ายบนพื้นครีม
+const COL_DONE := Color(0.1, 0.42, 0.14)
 
 ## true = ย่ออยู่ (เห็นแค่หัว)
 var collapsed := false
@@ -44,7 +44,7 @@ func update_task(text: String, event: Event) -> void:
 		var label = Label.new()
 		label.text = "☐ " + text
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", 16)
+		label.add_theme_font_size_override("font_size", 17)
 		label.add_theme_color_override("font_color", COL_TODO)
 		QuestList.add_child(label)
 		_event_map.set(event, label)
@@ -145,7 +145,7 @@ func _fill_missions(m: int) -> void:
 		var l := Label.new()
 		l.name = "Mission%d" % _mission_labels.size()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_font_size_override("font_size", 16)
 		_month_box.add_child(l)
 		_month_box.move_child(l, _month_goal.get_index() + 1 + _mission_labels.size())
 		_mission_labels.append(l)

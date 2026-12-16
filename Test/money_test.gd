@@ -73,7 +73,7 @@ func _ready() -> void:
 
 	# ---- เซฟ/โหลด ledger
 	SaveGame.allow_in_tests = true
-	var backup := FileAccess.get_file_as_string(SaveGame.PATH) if SaveGame.exists() else ""
+	var backup := SaveGame.read_text() if SaveGame.exists() else ""
 	var n := GameState.ledger.size()
 	var last: Dictionary = GameState.ledger[2].duplicate()
 	_check(SaveGame.save(), "บันทึกได้")

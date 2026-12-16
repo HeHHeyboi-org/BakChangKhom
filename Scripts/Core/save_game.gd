@@ -16,7 +16,12 @@ const PATH := "user://save.json"
 ## [0.8.0] VERSION 9 = ของขวัญสิ้นปี (gifts_received) · ตัวเลือกบทต้นเดือน/ทางแยกอยู่ใน story_flags (มีแล้ว)
 ## [0.9.0] VERSION 10 = เวลาเล่นสะสม (playtime_sec)
 ## [0.9.5] VERSION 11 = เมือง (game.city · GameState.CITY_DEFAULT)
-const VERSION := 11
+## [0.9.7] VERSION 12 = ไฟล์เซฟเข้ารหัส (กันแก้คะแนนด้วย Notepad) · เซฟข้อความเดิม (≤ 11) โหลดได้ครั้งเดียวแล้วบันทึกเป็นแบบเข้ารหัส
+##         ไฟล์ข้อความที่อ้างว่าเป็น v12 ขึ้นไป = ถูกแก้มือ → ไม่รับ (ยกเว้นรันจาก editor/เทสต์) · Docs/ANTICHEAT_0_9_7.md
+const VERSION := 12
+const LAST_PLAIN_VERSION := 11
+## รหัสเข้ารหัสไฟล์เซฟ — ฝังในเกม จึงไม่ใช่ความลับจริง (คนแกะไฟล์เกมได้ก็หาเจอ) · กันคนทั่วไปเปิดไฟล์แก้ตัวเลข · ตรวจจริงอยู่ที่ backend
+const SAVE_PASS := "bck-save:ร้านบักช่างขม:2570"
 ## เซฟเก่าที่ยังโหลดได้ (v3 = 0.2.5: กระดานงาน "board" → แปลงเป็นคนยืนหน้าประตู · ไม่มีชั้นวาง = ชั้นว่าง)
 const MIN_VERSION := 3
 ## เทสต์อื่น (ซีนใน res://Test/) ไม่บันทึกทับเซฟของผู้เล่น · save_test ตั้งเป็น true
@@ -37,7 +42,7 @@ static func clear() -> void:
 static func is_old_version() -> bool:
 	if not exists():
 		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var d = JSON.parse_string(read_text())
 	return d is Dictionary and not _version_ok(d)
 
 
@@ -138,11 +143,8 @@ static func save() -> bool:
 		},
 		"location": int(SceneRouter.current_id),
 	}
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("SaveGame: เขียนไฟล์ไม่ได้ (%d)" % FileAccess.get_open_error())
+	if not write_text(JSON.stringify(d, "\t")): # [0.9.7] เข้ารหัส
 		return false
-	f.store_string(JSON.stringify(d, "\t"))
 	var ol = (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"OnlineLog")
 	if ol: # [0.9.6] สำรองเซฟขึ้น backend (/save)
 		ol.push_save(d)
@@ -369,13 +371,64 @@ static func load_into() -> int:
 
 
 static func _read() -> Dictionary:
-	if not exists():
-		return { }
-	var txt := FileAccess.get_file_as_string(PATH)
-	var d = JSON.parse_string(txt)
-	if not d is Dictionary or not _version_ok(d):
+	var d := read_dict()
+	if d.is_empty() or not _version_ok(d):
 		return { }
 	return d
+
+
+# ---------------------------------------------------------------- [0.9.7] ไฟล์เข้ารหัส
+
+
+## ไฟล์บนดิสก์เป็นแบบเข้ารหัสไหม (Godot ขึ้นต้นไฟล์ด้วย "GDEC")
+static func is_encrypted() -> bool:
+	if not exists():
+		return false
+	var head := FileAccess.get_file_as_bytes(PATH).slice(0, 4)
+	return head == "GDEC".to_utf8_buffer()
+
+
+## ข้อความ JSON ของเซฟ (ถอดรหัสให้) · ไม่มี/เปิดไม่ได้/ข้อความที่ไม่ยอมรับ = ""
+static func read_text() -> String:
+	if not exists():
+		return ""
+	if is_encrypted():
+		var f := FileAccess.open_encrypted_with_pass(PATH, FileAccess.READ, SAVE_PASS)
+		if f == null: # ไฟล์ถูกแก้/เสีย (ตรวจ MD5 ไม่ผ่าน) → เก็บสำเนาไว้ดู ไม่ลบ
+			push_warning("SaveGame: ถอดรหัสเซฟไม่ได้ (%d)" % FileAccess.get_open_error())
+			var bad := FileAccess.get_file_as_bytes(PATH)
+			var b := FileAccess.open("user://save_broken.bin", FileAccess.WRITE)
+			if b:
+				b.store_buffer(bad)
+			return ""
+		return f.get_as_text()
+	var txt := FileAccess.get_file_as_string(PATH)
+	var d: Variant = JSON.parse_string(txt)
+	if d is Dictionary and not plain_ok(d, OS.has_feature("editor")):
+		push_warning("SaveGame: เซฟแบบข้อความเวอร์ชัน %d ไม่รับ (ต้องเข้ารหัส)" % int(d.get("version", 0)))
+		return ""
+	return txt
+
+
+## เซฟแบบข้อความ (ไม่เข้ารหัส) ใช้ได้ไหม · เซฟเก่าก่อน 0.9.7 (≤ 11) ได้ · v12 ขึ้นไปได้เฉพาะ editor/เทสต์
+static func plain_ok(d: Dictionary, editor: bool) -> bool:
+	return editor or int(d.get("version", 0)) <= LAST_PLAIN_VERSION
+
+
+## เซฟทั้งก้อนเป็น Dictionary (ไม่ตรวจเวอร์ชัน) · ไม่มี = {}
+static func read_dict() -> Dictionary:
+	var v: Variant = JSON.parse_string(read_text()) if exists() else null
+	return v if v is Dictionary else { }
+
+
+## เขียนเซฟแบบเข้ารหัส
+static func write_text(txt: String) -> bool:
+	var f := FileAccess.open_encrypted_with_pass(PATH, FileAccess.WRITE, SAVE_PASS)
+	if f == null:
+		push_warning("SaveGame: เขียนไฟล์ไม่ได้ (%d)" % FileAccess.get_open_error())
+		return false
+	f.store_string(txt)
+	return true
 
 
 static func _version_ok(d: Dictionary) -> bool:

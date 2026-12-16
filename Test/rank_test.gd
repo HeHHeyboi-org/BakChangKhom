@@ -122,7 +122,7 @@ func _ready() -> void:
 	GameState.reset()
 	SaveGame.load_into()
 	_check(GameState.rank_level == lvl and GameState.learn_log.size() == 9 and int(GameState.exam_attempts.get(1, 0)) == 2 and int(GameState.exam_attempts.get(2, 0)) == 1 and GameState.exam_last_shift >= 0, "โหลดเซฟ → ยศ · ผลสอบ · ครั้งที่สอบ · วันที่สอบล่าสุด")
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH))
+	var d: Dictionary = JSON.parse_string(SaveGame.read_text())
 	(d["game"] as Dictionary).erase("rank_level")
 	d["game"]["xp"] = e.rank_xp[3] + 10
 	d["version"] = 5

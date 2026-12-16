@@ -22,7 +22,7 @@
   main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
   .panel { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
   .panel h2 { font-size: 17px; margin: 0 0 12px; color: var(--brand-dark); }
-  .tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
   .tile { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; }
   .tile .k { font-size: 13px; color: var(--muted); }
   .tile .v { font-size: 28px; font-weight: 700; line-height: 1.2; margin-top: 2px; }
@@ -43,7 +43,8 @@
   .seg button:last-child { border-radius: 0 10px 10px 0; }
   .seg button.on { background: var(--brand); color: #fff; border-color: var(--brand-dark); }
   table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; font-size: 14px; }
-  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  #drawer td { white-space: normal; }
   th { background: #F3E2C2; cursor: pointer; user-select: none; font-weight: 600; position: sticky; top: 0; }
   th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr { cursor: pointer; }
@@ -61,6 +62,24 @@
   #drawer.open { transform: none; }
   #drawer h2 { margin-top: 0; }
   #drawer pre { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 12px; white-space: pre-wrap; max-height: 120px; overflow: auto; }
+  .ach { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 18px; }
+  .ach .row { display: grid; grid-template-columns: 1fr 110px 84px; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .ach .bar { height: 10px; background: #F3E2C2; border-radius: 5px; overflow: hidden; }
+  .ach .bar i { display: block; height: 100%; background: var(--brand); border-radius: 5px; }
+  .ach .cat { color: var(--muted); font-size: 11px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .badge { font-size: 12px; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--muted); }
+  .badge.got { border-color: var(--good); color: var(--good); background: #EEF7EE; }
+  .score { font-weight: 700; color: var(--brand-dark); }
+  .flag { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 700; text-align: center; }
+  .flag.hard { background: #FBE3E1; color: var(--bad); border: 1px solid var(--bad); }
+  .flag.soft { background: #FFF1D6; color: var(--brand-dark); border: 1px solid var(--brand); }
+  .tag.hidden { color: var(--bad); border-color: var(--bad); }
+  .tag.shown { color: var(--good); border-color: var(--good); }
+  .flags .kv span { max-width: 70%; }
+  .boardbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .boardbtns input { font: inherit; flex: 1; min-width: 160px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; }
+  .boardbtns button.on { background: var(--brand); color: #fff; border-color: var(--brand-dark); }
   @media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -95,11 +114,15 @@
       </div>
     </div>
     <div class="panel">
+      <h2>ความสำเร็จ · กี่คนได้ใบไหน <span class="meta" id="achNote" style="font-weight:400;font-size:13px;color:var(--muted)"></span></h2>
+      <div class="ach" id="achList"></div>
+    </div>
+    <div class="panel">
       <h2>ผู้เล่นทั้งหมด</h2>
       <div class="toolbar">
         <input id="q" placeholder="ค้นหารหัสผู้เล่น…">
         <div class="seg" id="filter">
-          <button data-f="all" class="on">ทั้งหมด</button><button data-f="play">กำลังเล่น</button><button data-f="stop">หยุดเล่น</button><button data-f="done">จบเกม</button>
+          <button data-f="all" class="on">ทั้งหมด</button><button data-f="play">กำลังเล่น</button><button data-f="stop">หยุดเล่น</button><button data-f="done">จบเกม</button><button data-f="flag">⚠ น่าสงสัย</button>
         </div>
         <span style="flex:1"></span>
         <button id="csv">ดาวน์โหลด CSV</button>
@@ -107,7 +130,7 @@
       <div style="max-height:520px;overflow:auto;border-radius:10px">
         <table>
           <thead><tr>
-            <th data-k="user_id">รหัสผู้เล่น</th><th data-k="status">สถานะ</th><th data-k="chapter" class="num">บท · วัน</th>
+            <th data-k="user_id">รหัสผู้เล่น · ชื่อเล่น</th><th data-k="status">สถานะ</th><th data-k="score" class="num">คะแนน</th><th data-k="flagn">ตรวจ</th><th data-k="achievements" class="num">ความสำเร็จ</th><th data-k="passed" class="num">งานผ่าน · ★3</th><th data-k="chapter" class="num">บท · วัน</th>
             <th data-k="play_time" class="num">เวลาเล่น</th><th data-k="money" class="num">เงิน</th><th data-k="reputation" class="num">ชื่อเสียง</th>
             <th data-k="rank_level" class="num">ยศ</th><th data-k="events" class="num">event</th><th data-k="platform">เครื่อง</th><th data-k="last_seen">ล่าสุด</th>
           </tr></thead>
@@ -130,6 +153,18 @@ const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค."
 const $ = (s) => document.querySelector(s);
 let key = sessionStorage.getItem("bck_admin_key") || "";
 let data = null, filter = "all", sortK = "last_seen", sortDir = -1;
+let ACH = []; // [0.9.7] รายชื่อความสำเร็จ (achievements.json)
+// [0.9.7] ธงตรวจโกง (backend/score/check.go) · hard = เป็นไปไม่ได้ → ไม่ขึ้นกระดานเอง · soft = น่าสงสัย ให้คนดู
+const FLAGS = {
+  unknown_achievement: "มีความสำเร็จที่ไม่มีในเกม", too_many_achievements: "ความสำเร็จเกินจำนวนที่มีในเกม",
+  rank_out_of_range: "ยศเกินที่มีในเกม", negative_value: "มีจำนวนติดลบในเซฟ", months_over: "สรุปเดือนมากกว่าวันที่เล่น",
+  passes_over: "ซ่อมผ่านเยอะเกินจำนวนวัน", quiz_over: "ตอบคำถามเยอะเกินจำนวนวัน", score_vs_time: "คะแนนสูงเกินเวลาที่เล่น (เป็นไปไม่ได้)",
+  score_vs_time_soft: "คะแนนสูงผิดปกติเทียบเวลาเล่น", three_stars_over: "สามดาวมากกว่างานที่ทำ", too_fast: "เล่นเร็วผิดปกติ",
+  ach_not_logged: "ความสำเร็จในเซฟไม่ตรงกับ log", quiz_not_logged: "ตอบถูกในเซฟมากกว่าใน log",
+};
+const flagCount = (p) => (p.flags || []).length;
+const flagBadge = (p) => !flagCount(p) ? "" : `<span class="flag ${p.flag_hard ? "hard" : "soft"}" title="${esc((p.flags || []).map((f) => FLAGS[f.code] || f.code).join(" · "))}">⚠ ${flagCount(p)}</span>`;
+const boardTag = (p) => p.board === "hide" ? ' <span class="tag hidden">ซ่อนจากกระดาน</span>' : p.board === "show" ? ' <span class="tag shown">แอดมินให้แสดง</span>' : "";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nf = (n) => Number(n || 0).toLocaleString("th-TH");
@@ -148,6 +183,7 @@ async function api(path) {
 async function load() {
   $("#err").textContent = "";
   try {
+    if (!ACH.length) ACH = await fetch("achievements.json").then((r) => r.json()).catch(() => []);
     data = await api("api/summary");
     sessionStorage.setItem("bck_admin_key", key);
     $("#login").hidden = true; $("#app").hidden = false; $("#refresh").hidden = false; $("#logout").hidden = false;
@@ -171,6 +207,10 @@ function render() {
     ["หยุดกลางทาง", nf(t.stopped), "ไม่เข้าเกินเจ็ดวัน"],
     ["เวลาเล่นเฉลี่ย", dur(avg), `รวม ${dur(t.play_time)}`],
     ["คำถามความรู้", q.total ? `${Math.round(100 * q.right / q.total)}%` : "-", q.total ? `ถูก ${nf(q.right)} จาก ${nf(q.total)} ข้อ` : "ยังไม่มีข้อมูล"],
+    ["คะแนนเฉลี่ย", t.with_save ? nf(Math.round((t.score_sum || 0) / t.with_save)) : "-", `สูงสุด ${nf(Math.max(0, ...players.map((p) => p.score || 0)))}`],
+    ["ความสำเร็จเฉลี่ย", t.with_save ? `${(players.reduce((a, p) => a + (p.achievements || 0), 0) / t.with_save).toFixed(1)}/${data.ach_total || "?"}` : "-", "ใบต่อคน (คนที่มีเซฟ)"],
+    ["ขึ้นกระดานคะแนน", nf(t.on_board), `ตั้งชื่อเล่นแล้ว ${nf(t.with_nickname)} คน`],
+    ["⚠ น่าสงสัย", nf(t.flagged), `เป็นไปไม่ได้ ${nf(t.flag_hard)} · ซ่อนแล้ว ${nf(t.hidden)}`],
   ];
   $("#tiles").innerHTML = tiles.map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
   drawChart();
@@ -178,7 +218,19 @@ function render() {
   $("#side").innerHTML = `<h2 style="font-size:14px;margin:0 0 4px">ฉากจบ</h2>${list(data.endings, ENDINGS)}
     <h2 style="font-size:14px;margin:14px 0 4px">แพลตฟอร์ม</h2>${list(data.platforms)}
     <h2 style="font-size:14px;margin:14px 0 4px">event ที่ส่งมา (ตามไฟล์)</h2>${list(data.event_files)}`;
+  renderAch();
   renderRows();
+}
+
+// [0.9.7] ความสำเร็จแต่ละใบ: กี่คนได้ (จากคนที่มีเซฟ)
+function renderAch() {
+  const n = (data.totals || {}).with_save || 0, c = data.ach_counts || {};
+  $("#achNote").textContent = n ? `จากผู้เล่นที่มีเซฟ ${nf(n)} คน · ${ACH.length} ใบ` : "ยังไม่มีเซฟ";
+  const list = ACH.length ? ACH : Object.keys(c).map((id) => ({ id, title: id, category: "" }));
+  $("#achList").innerHTML = list.map((a) => {
+    const k = c[a.id] || 0, pct = n ? Math.round(100 * k / n) : 0;
+    return `<div class="row"><span>${esc(a.title)} <span class="cat">${esc(a.id)} · ${esc(a.category)}${a.hidden ? " · ลับ" : ""}</span></span><span class="bar"><i style="width:${pct}%"></i></span><b class="num">${k} (${pct}%)</b></div>`;
+  }).join("") || `<p class="empty">ยังไม่มีข้อมูล</p>`;
 }
 
 function drawChart() {
@@ -219,8 +271,8 @@ function drawChart() {
 
 function rowsNow() {
   const q = $("#q").value.trim().toLowerCase();
-  let list = (data.players || []).filter((p) => (filter === "all" || status(p) === filter) && (!q || (p.user_id || "").toLowerCase().includes(q) || p.player_id.toLowerCase().includes(q)));
-  const val = (p) => sortK === "status" ? status(p) : sortK === "chapter" ? p.chapter * 10 + p.day : p[sortK];
+  let list = (data.players || []).filter((p) => (filter === "all" || (filter === "flag" ? flagCount(p) > 0 || p.board === "hide" : status(p) === filter)) && (!q || (p.user_id || "").toLowerCase().includes(q) || (p.nickname || "").toLowerCase().includes(q) || p.player_id.toLowerCase().includes(q)));
+  const val = (p) => sortK === "status" ? status(p) : sortK === "chapter" ? p.chapter * 10 + p.day : sortK === "flagn" ? (p.flag_hard ? 100 : 0) + flagCount(p) : p[sortK];
   list.sort((a, b) => { const A = val(a), B = val(b); return (A > B ? 1 : A < B ? -1 : 0) * sortDir; });
   return list;
 }
@@ -230,8 +282,12 @@ function renderRows() {
   $("#rows").innerHTML = list.length ? list.map((p) => {
     const st = status(p);
     return `<tr data-id="${esc(p.player_id)}">
-      <td><b>${esc(p.user_id || p.player_id.slice(0, 8) + "…")}</b>${p.guest ? ' <span class="tag guest">ผู้เยี่ยมชม</span>' : ""}</td>
+      <td><b>${esc(p.user_id || p.player_id.slice(0, 8) + "…")}</b>${p.nickname ? ` · ${esc(p.nickname)}` : ""}${p.guest ? ' <span class="tag guest">ผู้เยี่ยมชม</span>' : ""}${p.dev ? ' <span class="tag guest">dev</span>' : ""}${boardTag(p)}</td>
       <td><span class="tag ${st}">${st === "done" ? "จบ: " + esc(ENDINGS[p.ending] || p.ending) : STATUS_TEXT[st]}</span></td>
+      <td class="num score">${p.has_save ? nf(p.score) : "-"}</td>
+      <td>${flagBadge(p)}</td>
+      <td class="num">${p.has_save ? `${p.achievements}/${data.ach_total || "?"}` : "-"}</td>
+      <td class="num">${p.has_save ? `${nf(p.passed)} · ${nf(p.three_stars)}` : "-"}</td>
       <td class="num">${p.has_save ? `บท ${p.chapter} · ${p.day}` : "-"}</td>
       <td class="num">${p.has_save ? dur(p.play_time) : "-"}</td>
       <td class="num">${p.has_save ? "฿" + nf(p.money) : "-"}</td>
@@ -240,8 +296,54 @@ function renderRows() {
       <td class="num">${nf(p.events)}</td>
       <td>${esc(p.platform || "-")}</td>
       <td>${when(p.last_seen)}</td></tr>`;
-  }).join("") : `<tr><td colspan="10" class="empty">ไม่มีผู้เล่นตามเงื่อนไขนี้</td></tr>`;
+  }).join("") : `<tr><td colspan="14" class="empty">ไม่มีผู้เล่นตามเงื่อนไขนี้</td></tr>`;
   document.querySelectorAll("th").forEach((th) => th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (th.dataset.k === sortK ? (sortDir > 0 ? " ▲" : " ▼") : ""));
+}
+
+// [0.9.7] คะแนนแยกส่วน + ความสำเร็จรายใบ (ได้วันไหนในเกม) · สูตรเดียวกับ backend/score/score.go
+function scoreBlock(sc, p) {
+  if (!sc) return "";
+  const parts = [["ความสำเร็จ", sc.achievements, 50], ["งานผ่าน", sc.passed, 10], ["งานสามดาว", sc.three_stars, 15], ["ตอบคำถามถูก", sc.quiz_right, 5], ["เดือนถึงเป้า", sc.months_reached, 40], ["ยศ", sc.rank_level, 100]];
+  const end = sc.ending && sc.ending !== "failure" ? 300 : 0;
+  const got = Object.fromEntries((sc.unlocks || []).map((u) => [u.id, u]));
+  const list = ACH.length ? ACH : (sc.unlocks || []).map((u) => ({ id: u.id, title: u.id }));
+  return `<h2 style="font-size:15px;margin-top:18px">คะแนน <span class="score">${nf(sc.score)}</span>${p.nickname ? ` · ชื่อบนกระดาน “${esc(p.nickname)}”` : " · ยังไม่ตั้งชื่อเล่น (ไม่ขึ้นกระดาน)"}</h2>
+    ${parts.map(([k, n, w]) => `<div class="kv"><span>${k} ${nf(n)} × ${w}</span><b>${nf(n * w)}</b></div>`).join("")}
+    <div class="kv"><span>จบเกม${sc.ending ? " (" + esc(ENDINGS[sc.ending] || sc.ending) + ")" : ""}</span><b>${nf(end)}</b></div>
+    <h2 style="font-size:15px;margin-top:18px">ความสำเร็จ ${sc.achievements}/${data.ach_total || list.length}</h2>
+    <div class="badges">${list.map((a) => { const u = got[a.id]; return `<span class="badge ${u ? "got" : ""}" title="${esc(a.id)}">${u ? "✓ " : ""}${esc(a.title)}${u && u.month ? ` · ${u.day} ${MONTHS[u.month - 1] || ""}` : ""}</span>`; }).join("")}</div>`;
+}
+
+// [0.9.7] ธงตรวจโกง + ปุ่มซ่อน/แสดงบนกระดาน
+function flagBlock(d, p) {
+  const fl = d.flags || [];
+  const mode = p.board || "auto";
+  const state = p.on_board ? "ขึ้นกระดานอยู่" : !p.nickname ? "ไม่ขึ้นกระดาน (ยังไม่ตั้งชื่อเล่น)" : p.guest ? "ไม่ขึ้นกระดาน (ผู้เยี่ยมชม)" : p.dev ? "ไม่ขึ้นกระดาน (dev)" : mode === "hide" ? "ซ่อนโดยแอดมิน" : p.flag_hard ? "ระบบไม่ให้ขึ้น (รอตรวจ)" : "ไม่ขึ้นกระดาน";
+  return `<h2 style="font-size:15px;margin-top:18px">ตรวจคะแนน ${fl.length ? `<span class="flag ${fl.some((f) => f.hard) ? "hard" : "soft"}">⚠ ${fl.length}</span>` : "✓ ไม่พบสิ่งผิดปกติ"}</h2>
+    <div class="flags">${fl.map((f) => `<div class="kv"><span><b>${f.hard ? "เป็นไปไม่ได้" : "น่าสงสัย"}</b> · ${esc(FLAGS[f.code] || f.code)}</span><b style="font-weight:400;font-size:13px">${esc(f.detail)}</b></div>`).join("")}</div>
+    <div class="kv"><span>กระดานคะแนน</span><b>${esc(state)}</b></div>
+    ${p.board_note ? `<div class="kv"><span>บันทึกของแอดมิน</span><b>${esc(p.board_note)}</b></div>` : ""}
+    <div class="boardbtns">
+      <button data-mode="auto" class="${mode === "auto" ? "on" : ""}">อัตโนมัติ</button>
+      <button data-mode="show" class="${mode === "show" ? "on" : ""}">ให้แสดง</button>
+      <button data-mode="hide" class="${mode === "hide" ? "on" : ""}">ซ่อนจากกระดาน</button>
+      <input id="boardNote" placeholder="เหตุผล (ไม่บังคับ)" value="${esc(p.board_note || "")}">
+    </div>
+    <div id="boardMsg" style="font-size:13px;color:var(--muted);min-height:18px;margin-top:4px">อัตโนมัติ = ระบบซ่อนเฉพาะคนที่มีค่าเป็นไปไม่ได้ · ให้แสดง = ตรวจแล้วไม่ได้โกง</div>`;
+}
+
+async function setBoard(id, mode) {
+  $("#boardMsg").textContent = "กำลังบันทึก…";
+  try {
+    const r = await fetch("api/player/" + encodeURIComponent(id) + "/board", { method: "POST", headers: { "X-Admin-Key": key, "Content-Type": "application/json" }, body: JSON.stringify({ mode, note: $("#boardNote").value.trim() }) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error || "HTTP " + r.status);
+    data = await api("api/summary");
+    render();
+    openPlayer(id);
+  } catch (e) {
+    $("#boardMsg").textContent = "บันทึกไม่ได้: " + e.message;
+  }
 }
 
 async function openPlayer(id) {
@@ -255,7 +357,7 @@ async function openPlayer(id) {
     const right = learn.filter((r) => r.correct === true || r.correct === "true").length;
     const clears = g.part_clears || {};
     const ev = d.events || [];
-    $("#detail").innerHTML = `<h2>${esc(p.user_id || d.player_id)}</h2>
+    $("#detail").innerHTML = `<h2 data-pid="${esc(d.player_id)}">${esc(p.user_id || d.player_id)}</h2>
       <div class="kv"><span>player_id</span><b style="font-size:12px">${esc(d.player_id)}</b></div>
       <div class="kv"><span>เข้าครั้งแรก · ล่าสุด</span><b>${when(p.first_seen)} · ${when(p.last_seen)}</b></div>
       <div class="kv"><span>อยู่ที่</span><b>${p.has_save ? `บทที่ ${p.chapter} · วันเปิดร้านที่ ${p.day}` : "-"}</b></div>
@@ -263,6 +365,8 @@ async function openPlayer(id) {
       <div class="kv"><span>ซ่อมผ่านแต่ละส่วน</span><b>${Object.entries(clears).map(([k, v]) => `${esc(k.replace("part_", ""))} ${v}`).join(" · ") || "-"}</b></div>
       <div class="kv"><span>คำถามความรู้ (สอบช่าง)</span><b>${learn.length ? `${right}/${learn.length} ข้อ` : "-"}</b></div>
       <div class="kv"><span>เป้าเดือน</span><b>${(g.month_results || []).map((m) => m.reached ? "✓" : "✗").join(" ") || "-"}</b></div>
+      ${flagBlock(d, p)}
+      ${scoreBlock(d.score, p)}
       <h2 style="font-size:15px;margin-top:18px">event ล่าสุด (${ev.length})</h2>
       ${ev.length ? `<table><thead><tr><th>เวลา</th><th>ไฟล์</th><th>บท/วัน</th><th>ข้อมูล</th></tr></thead><tbody>${ev.slice(0, 200).map((e) => `<tr><td>${esc(when(e.timestamp))}</td><td>${esc(e.file)}</td><td>${esc(e.chapter ?? "")}/${esc(e.day ?? "")}</td><td><pre>${esc(JSON.stringify(e.data))}</pre></td></tr>`).join("")}</tbody></table>` : `<p class="empty">ยังไม่มี event (เกมยังไม่ได้ส่ง /log)</p>`}`;
   } catch (e) {
@@ -271,9 +375,9 @@ async function openPlayer(id) {
 }
 
 function downloadCSV() {
-  const cols = ["user_id", "player_id", "guest", "platform", "version", "status", "chapter", "day", "play_time", "money", "reputation", "rank_level", "ending", "events", "first_seen", "last_seen"];
+  const cols = ["user_id", "nickname", "player_id", "guest", "dev", "platform", "version", "status", "score", "achievements", "passed", "three_stars", "quiz_right", "quiz_total", "months_reached", "flags", "flag_hard", "board", "board_note", "on_board", "chapter", "day", "play_time", "money", "reputation", "rank_level", "ending", "events", "first_seen", "last_seen"];
   const lines = [cols.join(",")].concat(rowsNow().map((p) => cols.map((c) => {
-    const v = c === "status" ? status(p) : p[c];
+    const v = c === "status" ? status(p) : c === "flags" ? (p.flags || []).map((f) => f.code).join(" ") : p[c];
     return `"${String(v ?? "").replace(/"/g, '""')}"`;
   }).join(",")));
   const a = document.createElement("a");
@@ -291,6 +395,7 @@ $("#csv").onclick = downloadCSV;
 $("#closeDrawer").onclick = () => $("#drawer").classList.remove("open");
 $("#filter").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; document.querySelectorAll("#filter button").forEach((x) => x.classList.toggle("on", x === b)); renderRows(); };
 document.querySelectorAll("th").forEach((th) => th.onclick = () => { sortDir = sortK === th.dataset.k ? -sortDir : -1; sortK = th.dataset.k; renderRows(); });
+$("#detail").onclick = (e) => { const b = e.target.closest("button[data-mode]"); if (b) setBoard(document.querySelector("#detail [data-pid]")?.dataset.pid, b.dataset.mode); };
 $("#rows").onclick = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) openPlayer(tr.dataset.id); };
 if (location.pathname.endsWith("/admin")) history.replaceState(null, "", location.pathname + "/"); // ให้ลิงก์ api/... ชี้ /admin/api/...
 if (key) load();

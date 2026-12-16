@@ -13,6 +13,17 @@ type Player struct {
 	Dev       bool      `bson:"dev" json:"dev"`
 	FirstSeen time.Time `bson:"first_seen" json:"first_seen"`
 	Consent   bool      `bson:"consent" json:"consent"`
+	// [0.9.7] ชื่อเล่นบน leaderboard (POST /nickname/{player_id}) · ไม่มี = ไม่ขึ้นกระดาน
+	Nickname    string `bson:"nickname,omitempty" json:"nickname"`
+	NicknameKey string `bson:"nickname_key,omitempty" json:"-"` // ตัวพิมพ์เล็ก ไม่มีช่องว่าง → กันชื่อซ้ำ
+	// [0.9.7] แอดมินกำหนดการขึ้นกระดาน: "" = อัตโนมัติ (ธง hard = ไม่ขึ้น) · "hide" = ซ่อน · "show" = แสดงแม้มีธง
+	Board     string `bson:"board,omitempty" json:"board"`
+	BoardNote string `bson:"board_note,omitempty" json:"board_note"`
+}
+
+// NOTE: Request Struct ของ POST /nickname/{player_id}
+type NicknameReqBody struct {
+	Nickname string `json:"nickname"`
 }
 
 // NOTE: Request Struct (เกม: Scripts/Core/player_profile.gd register_body())

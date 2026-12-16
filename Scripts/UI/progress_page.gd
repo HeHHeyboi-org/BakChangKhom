@@ -75,10 +75,7 @@ static func summarize(d: Dictionary) -> Dictionary:
 
 
 static func read_save() -> Dictionary:
-	if not FileAccess.file_exists(SaveGame.PATH):
-		return { }
-	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH))
-	return v if v is Dictionary else { }
+	return SaveGame.read_dict() # [0.9.7] เซฟเข้ารหัส
 
 
 static func time_text(sec: int) -> String:

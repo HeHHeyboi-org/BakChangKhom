@@ -2,6 +2,7 @@ package crud
 
 import (
 	"bak-chang-khom-backend/handler"
+	"bak-chang-khom-backend/score"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -20,15 +21,44 @@ import (
 var limixBody = 2048 * 1_000 // NOTE: 2 MB
 
 type SaveCRUD struct {
-	coll *mongo.Collection
-	ctx  context.Context
+	coll   *mongo.Collection
+	events *mongo.Collection // [0.9.7] เทียบเซฟกับ log ตอนตรวจโกง (nil = ไม่เทียบ)
+	ctx    context.Context
 }
 
-func NewSaveData(coll *mongo.Collection, ctx context.Context) CRUD {
+func NewSaveData(coll *mongo.Collection, events *mongo.Collection, ctx context.Context) CRUD {
 	return SaveCRUD{
-		coll: coll,
-		ctx:  ctx,
+		coll:   coll,
+		events: events,
+		ctx:    ctx,
 	}
+}
+
+// LogFactsOf [0.9.7] สรุป log ของผู้เล่น 1 คนสำหรับ score.Check (day_end · ความสำเร็จ · ตอบถูก)
+func LogFactsOf(events *mongo.Collection, ctx context.Context, playerId string) *score.LogFacts {
+	if events == nil {
+		return nil
+	}
+	f := &score.LogFacts{Achievements: map[string]bool{}}
+	n, err := events.CountDocuments(ctx, bson.D{{Key: "player_id", Value: playerId}, {Key: "file", Value: "day_end"}})
+	if err != nil {
+		return nil
+	}
+	f.DayEnds = int(n)
+	var ids []string
+	if events.Distinct(ctx, "data.id", bson.D{{Key: "player_id", Value: playerId}, {Key: "file", Value: "achievements"}}).Decode(&ids) == nil {
+		for _, id := range ids {
+			f.Achievements[id] = true
+		}
+	}
+	n, err = events.CountDocuments(ctx, bson.D{
+		{Key: "player_id", Value: playerId}, {Key: "file", Value: "learn_log"},
+		{Key: "data.correct", Value: bson.D{{Key: "$in", Value: bson.A{true, "true", "True", 1, "1"}}}},
+	})
+	if err == nil {
+		f.QuizRight = int(n)
+	}
+	return f
 }
 
 func (s SaveCRUD) Register(router *handler.Router) {
@@ -150,6 +180,9 @@ func (s SaveCRUD) set(w http.ResponseWriter, req *http.Request) {
 		Raw:      raw_save,
 		UpdateAt: time.Now(),
 	}
+	st := score.FromRaw(data)
+	save.SearchField.ApplyScore(st)                                               // [0.9.7] คะแนน + ความสำเร็จ สำหรับแอดมิน/leaderboard
+	save.SearchField.ApplyFlags(score.Check(st, LogFactsOf(s.events, s.ctx, id))) // [0.9.7] ตรวจโกง
 
 	options := options.FindOneAndReplace().SetUpsert(true)
 	result := s.coll.FindOneAndReplace(s.ctx, bson.D{{Key: "player_id", Value: id}}, save, options)
@@ -160,4 +193,37 @@ func (s SaveCRUD) set(w http.ResponseWriter, req *http.Request) {
 	}
 
 	writeJSONResponse(w, http.StatusCreated, M{"msg": "ok"})
+}
+
+// BackfillScores [0.9.7] คิดคะแนนให้เซฟที่ยังไม่มี (เซฟก่อน 0.9.7) หรือคิดด้วยสูตรเวอร์ชันเก่า · เรียกตอนเปิดเซิร์ฟเวอร์
+func BackfillScores(coll *mongo.Collection, events *mongo.Collection, ctx context.Context) (int, error) {
+	cur, err := coll.Find(ctx, bson.D{{Key: "search_field.score_v", Value: bson.D{{Key: "$ne", Value: score.Version}}}},
+		options.Find().SetProjection(bson.D{{Key: "player_id", Value: 1}, {Key: "raw", Value: 1}}))
+	if err != nil {
+		return 0, err
+	}
+	defer cur.Close(ctx)
+	n := 0
+	for cur.Next(ctx) {
+		var s Save
+		if err := cur.Decode(&s); err != nil {
+			continue
+		}
+		var f SearchField
+		st := score.FromRaw([]byte(s.Raw))
+		f.ApplyScore(st)
+		f.ApplyFlags(score.Check(st, LogFactsOf(events, ctx, s.PlayerId)))
+		_, err := coll.UpdateOne(ctx, bson.D{{Key: "player_id", Value: s.PlayerId}}, bson.D{{Key: "$set", Value: bson.D{
+			{Key: "search_field.score", Value: f.Score}, {Key: "search_field.score_v", Value: f.ScoreV},
+			{Key: "search_field.achievements", Value: f.Achievements}, {Key: "search_field.passed", Value: f.Passed},
+			{Key: "search_field.three_stars", Value: f.ThreeStars}, {Key: "search_field.quiz_right", Value: f.QuizRight},
+			{Key: "search_field.quiz_total", Value: f.QuizTotal}, {Key: "search_field.months_reached", Value: f.MonthsReached},
+			{Key: "search_field.unlocks", Value: f.Unlocks},
+			{Key: "search_field.flags", Value: f.Flags}, {Key: "search_field.flag_hard", Value: f.FlagHard},
+		}}})
+		if err == nil {
+			n++
+		}
+	}
+	return n, cur.Err()
 }

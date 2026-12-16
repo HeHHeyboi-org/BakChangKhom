@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 	"uuid"
 
@@ -63,7 +64,101 @@ func (p PlayerCRUD) Register(router *handler.Router) {
 	}
 	fmt.Println(name)
 
+	// [0.9.7] ชื่อเล่นห้ามซ้ำ (เทียบแบบตัวพิมพ์เล็ก ไม่มีช่องว่าง) · partial = เฉพาะคนที่ตั้งชื่อแล้ว
+	name, err = p.coll.Indexes().CreateOne(p.ctx, mongo.IndexModel{
+		Keys: bson.D{{Key: "nickname_key", Value: 1}},
+		Options: options.Index().SetUnique(true).SetName("nickname_key_unique").
+			SetPartialFilterExpression(bson.D{{Key: "nickname_key", Value: bson.D{{Key: "$type", Value: "string"}}}}),
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		panic("Register Error")
+	}
+	fmt.Println(name)
+
 	router.POST("/register", p.register)
+	router.POST("/nickname/{id}", p.nickname)
+}
+
+// NOTE: ความยาวชื่อเล่น (นับตัวอักษร) · ตรงกับ PlayerProfile.NICK_MIN / NICK_MAX ในเกม
+const (
+	nicknameMin = 2
+	nicknameMax = 16
+)
+
+// CleanNickname ตัดช่องว่างหัวท้าย · ช่องว่างติดกันเหลือ 1 · คืน (ชื่อ, key กันซ้ำ, ข้อความผิด "" = ใช้ได้)
+// ใช้ได้: ตัวอักษรทุกภาษา (รวมสระ/วรรณยุกต์ไทย) ตัวเลข ช่องว่าง _ - .
+func CleanNickname(raw string) (string, string, string) {
+	name := strings.Join(strings.Fields(raw), " ")
+	n := utf8.RuneCountInString(name)
+	if n < nicknameMin || n > nicknameMax {
+		return "", "", fmt.Sprintf("nickname must be %d-%d characters", nicknameMin, nicknameMax)
+	}
+	for _, r := range name {
+		if !(unicode.IsLetter(r) || unicode.IsMark(r) || unicode.IsDigit(r) || r == ' ' || r == '_' || r == '-' || r == '.') {
+			return "", "", "nickname has a character that is not allowed"
+		}
+	}
+	return name, strings.ToLower(strings.ReplaceAll(name, " ", "")), ""
+}
+
+// POST /nickname/{player_id} body {"nickname": "..."} · "" = ลบชื่อ (ออกจาก leaderboard)
+// 200 = ตั้งแล้ว · 400 = ชื่อใช้ไม่ได้ · 403 = ผู้เยี่ยมชม · 404 = ยังไม่ได้ /register · 409 = มีคนใช้ชื่อนี้แล้ว
+func (p PlayerCRUD) nickname(w http.ResponseWriter, req *http.Request) {
+	id := req.PathValue("id")
+	if _, err := uuid.Parse(id); err != nil {
+		writeErrorResponse(w, http.StatusBadRequest, "Player CRUD: invalid uuid 'id' must be UUID")
+		return
+	}
+	req.Body = http.MaxBytesReader(w, req.Body, 1024)
+	data, err := io.ReadAll(req.Body)
+	if err != nil {
+		writeErrorResponse(w, http.StatusBadRequest, "Player CRUD: Read body error: "+err.Error())
+		return
+	}
+	var body NicknameReqBody
+	if err := json.Unmarshal(data, &body); err != nil {
+		writeErrorResponse(w, http.StatusBadRequest, "JSON Error: "+err.Error())
+		return
+	}
+	var player Player
+	err = p.coll.FindOne(p.ctx, bson.D{{Key: "player_id", Value: id}}).Decode(&player)
+	switch {
+	case errors.Is(err, mongo.ErrNoDocuments):
+		writeErrorResponse(w, http.StatusNotFound, "Player CRUD: register first")
+		return
+	case err != nil:
+		writeErrorResponse(w, http.StatusInternalServerError, "Player Collection Error: "+err.Error())
+		return
+	case player.Guest:
+		writeErrorResponse(w, http.StatusForbidden, "Player CRUD: guests can't use the leaderboard")
+		return
+	}
+	filter := bson.D{{Key: "player_id", Value: id}}
+	if strings.TrimSpace(body.Nickname) == "" {
+		_, err = p.coll.UpdateOne(p.ctx, filter, bson.D{{Key: "$unset", Value: bson.D{{Key: "nickname", Value: ""}, {Key: "nickname_key", Value: ""}}}})
+		if err != nil {
+			writeErrorResponse(w, http.StatusInternalServerError, "Player Collection Error: "+err.Error())
+			return
+		}
+		writeJSONResponse(w, http.StatusOK, M{"msg": "ok", "nickname": ""})
+		return
+	}
+	name, key, bad := CleanNickname(body.Nickname)
+	if bad != "" {
+		writeErrorResponse(w, http.StatusBadRequest, "Player CRUD: "+bad)
+		return
+	}
+	_, err = p.coll.UpdateOne(p.ctx, filter, bson.D{{Key: "$set", Value: bson.D{{Key: "nickname", Value: name}, {Key: "nickname_key", Value: key}}}})
+	if mongo.IsDuplicateKeyError(err) {
+		writeErrorResponse(w, http.StatusConflict, "Player CRUD: nickname already taken")
+		return
+	}
+	if err != nil {
+		writeErrorResponse(w, http.StatusInternalServerError, "Player Collection Error: "+err.Error())
+		return
+	}
+	writeJSONResponse(w, http.StatusOK, M{"msg": "ok", "nickname": name})
 }
 
 func (p PlayerCRUD) register(w http.ResponseWriter, req *http.Request) {

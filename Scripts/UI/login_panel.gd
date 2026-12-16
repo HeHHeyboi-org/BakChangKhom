@@ -31,6 +31,8 @@ var enter_btn: Button
 var code_label: Label
 var copy_btn: Button
 var start_btn: Button
+var nick_edit: LineEdit ## [0.9.7] ชื่อเล่นบนกระดานคะแนน (ไม่บังคับ) ในหน้าโชว์รหัสหลังสมัคร
+var nick_hint: Label
 var can_cancel := false
 
 
@@ -199,6 +201,36 @@ func _build_code(box: VBoxContainer) -> void:
 	card.add_child(code_label)
 	box.add_child(card)
 	box.add_child(_label("จดหรือถ่ายรูปรหัสนี้เก็บไว้\nใช้กด \"มีรหัสผู้เล่นแล้ว\" เพื่อเล่นต่อบนเครื่องอื่น", 16, C_TEXT, true))
+	# [0.9.7] ชื่อเล่นบนกระดานคะแนน (ไม่ใส่ก็ได้ · ตั้งทีหลังในหน้ากระดานคะแนน)
+	nick_edit = LineEdit.new()
+	nick_edit.name = "NickEdit"
+	nick_edit.placeholder_text = "ชื่อเล่นบนกระดานคะแนน (ไม่ใส่ก็ได้)"
+	nick_edit.max_length = PlayerProfile.NICK_MAX + 4
+	nick_edit.custom_minimum_size = Vector2(0, 42)
+	nick_edit.add_theme_font_size_override(&"font_size", 18)
+	nick_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for st in [&"normal", &"focus"]:
+		var es := StyleBoxFlat.new()
+		es.bg_color = Color.WHITE
+		es.border_color = Color(0.95, 0.62, 0.15) if st == &"focus" else C_BORDER
+		es.set_border_width_all(2)
+		es.set_corner_radius_all(8)
+		es.set_content_margin_all(6)
+		nick_edit.add_theme_stylebox_override(st, es)
+	nick_edit.add_theme_color_override(&"font_color", C_TEXT)
+	nick_edit.add_theme_color_override(&"font_placeholder_color", Color(0.5, 0.42, 0.36))
+	nick_edit.text_changed.connect(func(t: String) -> void:
+		var msg := "" if PlayerProfile.clean_nickname(t) == "" else PlayerProfile.check_nickname(t)
+		nick_hint.text = msg if msg != "" else "ห้ามซ้ำกับคนอื่น · ไม่ต้องใช้ชื่อจริง"
+		nick_hint.add_theme_color_override(&"font_color", C_ERR if msg != "" else C_MUTED)
+		start_btn.disabled = msg != "")
+	nick_edit.text_submitted.connect(func(_t: String) -> void:
+		if not start_btn.disabled:
+			_on_start())
+	box.add_child(nick_edit)
+	nick_hint = _label("ห้ามซ้ำกับคนอื่น · ไม่ต้องใช้ชื่อจริง", 13, C_MUTED, true)
+	nick_hint.name = "NickHint"
+	box.add_child(nick_hint)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 12)
 	copy_btn = _button("คัดลอกรหัส", false)
@@ -211,7 +243,7 @@ func _build_code(box: VBoxContainer) -> void:
 	start_btn = _button("เริ่มเล่น", true)
 	start_btn.name = "StartButton"
 	start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	start_btn.pressed.connect(_close)
+	start_btn.pressed.connect(_on_start)
 	row.add_child(start_btn)
 	box.add_child(row)
 
@@ -294,6 +326,13 @@ func _on_new() -> void:
 	code_label.text = PlayerProfile.register_new(consent_box.button_pressed)
 	copy_btn.text = "คัดลอกรหัส"
 	show_view(&"code")
+
+
+## [0.9.7] เริ่มเล่นหลังสมัคร · ใส่ชื่อเล่นไว้ = ตั้งชื่อ (ส่งหลังลงทะเบียนเสร็จ)
+func _on_start() -> void:
+	if nick_edit and PlayerProfile.clean_nickname(nick_edit.text) != "":
+		PlayerProfile.set_nickname(nick_edit.text)
+	_close()
 
 
 func _on_enter() -> void:

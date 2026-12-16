@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -55,17 +56,34 @@ func main() {
 		fmt.Fprintf(w, "ok\n")
 	})
 
-	database := SetupDataBase(client)
+	// [0.9.7] DB_NAME แยกฐานข้อมูลได้ (เช่น bak_chang_khom_stress ตอน stress test) · ว่าง = bak_chang_khom
+	dbName := GetEnvVar("DB_NAME")
+	if dbName == "" {
+		dbName = DATABASE_NAME
+	}
+	fmt.Println("Database:", dbName)
+	database := SetupDataBase(client, dbName)
 	saves_coll := database.Collection(SAVE_COLLECTION)
 	players_coll := database.Collection(PLAYER_COLLECTION)
 	events_coll := database.Collection(EVENTS_COLLECTION)
 
-	save_crud := crud.NewSaveData(saves_coll, context.TODO())
+	save_crud := crud.NewSaveData(saves_coll, events_coll, context.TODO())
 	save_crud.Register(router)
 	player_crud := crud.NewPlayerData(players_coll, context.TODO())
 	player_crud.Register(router)
 	event_crud := crud.NewEventCRUD(events_coll, players_coll, context.TODO())
 	event_crud.Register(router)
+	// [0.9.7] คะแนน: เซฟเก่าคิดคะแนนย้อนหลัง · กระดานคะแนน /leaderboard (Docs/LEADERBOARD_0_9_7.md)
+	if n, err := crud.BackfillScores(saves_coll, events_coll, context.TODO()); err != nil {
+		fmt.Fprintln(os.Stderr, "Backfill scores error:", err)
+	} else if n > 0 {
+		fmt.Println("Backfill scores:", n)
+	}
+	ttl := -1 // env LEADERBOARD_TTL_SEC (วินาที) · ไม่ตั้ง = 20 · 0 = ไม่ cache (เทสต์)
+	if v, err := strconv.Atoi(GetEnvVar("LEADERBOARD_TTL_SEC")); err == nil {
+		ttl = v
+	}
+	crud.NewLeaderboard(players_coll, saves_coll, context.TODO(), ttl).Register(router)
 	// [0.9.6] หน้าสรุปผลสำหรับแอดมิน /admin (env ADMIN_KEY · ว่าง = ปิด API) · Docs/ADMIN_0_9_6.md
 	admin.Register(router, database, GetEnvVar("ADMIN_KEY"))
 
@@ -74,8 +92,8 @@ func main() {
 	StartServer(handler.CORS(router, strings.Split(GetEnvVar("ALLOW_ORIGINS"), ",")))
 }
 
-func SetupDataBase(client *mongo.Client) *mongo.Database {
-	db := client.Database(DATABASE_NAME)
+func SetupDataBase(client *mongo.Client, name string) *mongo.Database {
+	db := client.Database(name)
 	existing, err := db.ListCollectionNames(context.TODO(), bson.D{})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Setup database Error: %v\n", err)

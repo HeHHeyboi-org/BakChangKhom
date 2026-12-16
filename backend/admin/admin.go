@@ -3,8 +3,9 @@
 //	GET /admin                       หน้าเว็บ (index.html ฝังในไบนารี) · ใส่รหัสแอดมินในหน้าเว็บ
 //	GET /admin/api/summary           ภาพรวมทุกคน  (header X-Admin-Key ต้องตรง env ADMIN_KEY)
 //	GET /admin/api/player/{id}       เซฟล่าสุด + event ล่าสุด 200 แถวของผู้เล่น 1 คน (id = player_id หรือ user_id)
+//	POST /admin/api/player/{id}/board  [0.9.7] {"mode": "hide"|"show"|"auto", "note": "..."} ซ่อน/แสดงบนกระดานคะแนน
 //
-// ADMIN_KEY ว่าง = ปิด API แอดมินทั้งหมด (ตอบ 503) · อ่านอย่างเดียว ไม่เขียนอะไรลง Mongo
+// ADMIN_KEY ว่าง = ปิด API แอดมินทั้งหมด (ตอบ 503) · เขียนลง Mongo เฉพาะ /board (ฟิลด์ board · board_note ของ players)
 package admin
 
 import (
@@ -16,7 +17,9 @@ import (
 	"sort"
 	"time"
 
+	"bak-chang-khom-backend/crud"
 	"bak-chang-khom-backend/handler"
+	"bak-chang-khom-backend/score"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -25,6 +28,9 @@ import (
 
 //go:embed index.html
 var indexHTML []byte
+
+// [0.9.7] รายชื่อความสำเร็จ (id · ชื่อ · หมวด) อยู่ที่ backend/score/achievements.json (ใช้ตรวจโกงด้วย)
+var achievementsJSON = score.AchievementsJSON
 
 // ไม่มีความเคลื่อนไหวเกินนี้ = ถือว่า "เลิกเล่น" (ใช้นับจุดที่ผู้เล่นหยุด)
 const idleAfter = 7 * 24 * time.Hour
@@ -40,6 +46,11 @@ func Register(router *handler.Router, db *mongo.Database, key string) {
 	router.GET("/admin/", a.page)
 	router.GET("/admin/api/summary", a.guard(a.summary))
 	router.GET("/admin/api/player/{id}", a.guard(a.player))
+	router.POST("/admin/api/player/{id}/board", a.guard(a.board))
+	router.GET("/admin/achievements.json", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = w.Write(achievementsJSON)
+	})
 }
 
 func (a Admin) page(w http.ResponseWriter, _ *http.Request) {
@@ -73,6 +84,10 @@ type playerDoc struct {
 	FirstSeen time.Time `bson:"first_seen"`
 	LastSeen  time.Time `bson:"last_seen"`
 	Consent   bool      `bson:"consent"`
+	Nickname  string    `bson:"nickname,omitempty"` // [0.9.7] ชื่อบน leaderboard
+	Dev       bool      `bson:"dev"`
+	Board     string    `bson:"board,omitempty"` // [0.9.7] "" อัตโนมัติ · hide · show
+	BoardNote string    `bson:"board_note,omitempty"`
 }
 
 // สรุป event ต่อผู้เล่น: จำนวน · platform/version ล่าสุด (backend เก็บ platform/version ไว้ที่ event)
@@ -94,6 +109,17 @@ type saveDoc struct {
 		Money      int       `bson:"money"`
 		Reputation int       `bson:"reputation"`
 		RankLevel  int       `bson:"rank_level"`
+		// [0.9.7] คิดจาก raw ตอนรับเซฟ (package score)
+		Score         int            `bson:"score"`
+		Achievements  int            `bson:"achievements"`
+		Passed        int            `bson:"passed"`
+		ThreeStars    int            `bson:"three_stars"`
+		QuizRight     int            `bson:"quiz_right"`
+		QuizTotal     int            `bson:"quiz_total"`
+		MonthsReached int            `bson:"months_reached"`
+		Unlocks       []score.Unlock `bson:"unlocks"`
+		Flags         []score.Flag   `bson:"flags"` // [0.9.7] ตรวจโกง
+		FlagHard      bool           `bson:"flag_hard"`
 	} `bson:"search_field"`
 	UpdateAt time.Time `bson:"update_at"`
 }
@@ -102,7 +128,9 @@ type saveDoc struct {
 type PlayerRow struct {
 	PlayerId   string    `json:"player_id"`
 	UserId     string    `json:"user_id"`
+	Nickname   string    `json:"nickname"`
 	Guest      bool      `json:"guest"`
+	Dev        bool      `json:"dev"`
 	Platform   string    `json:"platform"`
 	Version    string    `json:"version"`
 	FirstSeen  time.Time `json:"first_seen"`
@@ -117,6 +145,20 @@ type PlayerRow struct {
 	Ending     string    `json:"ending"`
 	Idle       bool      `json:"idle"` // ไม่มีความเคลื่อนไหวเกิน 7 วัน และยังไม่จบเกม
 	Events     int64     `json:"events"`
+	// [0.9.7] คะแนน + ความสำเร็จ
+	Score         int `json:"score"`
+	Achievements  int `json:"achievements"`
+	Passed        int `json:"passed"`
+	ThreeStars    int `json:"three_stars"`
+	QuizRight     int `json:"quiz_right"`
+	QuizTotal     int `json:"quiz_total"`
+	MonthsReached int `json:"months_reached"`
+	// [0.9.7] ตรวจโกง + การขึ้นกระดาน
+	Flags     []score.Flag `json:"flags"`
+	FlagHard  bool         `json:"flag_hard"`
+	Board     string       `json:"board"`
+	BoardNote string       `json:"board_note"`
+	OnBoard   bool         `json:"on_board"` // ขึ้นกระดานจริงไหม (ชื่อเล่น · ไม่ใช่ผู้เยี่ยมชม/dev · ยินยอม · มีเซฟ · ไม่ถูกซ่อน)
 }
 
 type Summary struct {
@@ -127,7 +169,9 @@ type Summary struct {
 	Endings     map[string]int   `json:"endings"`
 	Platforms   map[string]int   `json:"platforms"`
 	EventFiles  map[string]int64 `json:"event_files"`
-	Quiz        map[string]int64 `json:"quiz"` // right · total (จาก events file = learn_log)
+	Quiz        map[string]int64 `json:"quiz"`       // right · total (จาก events file = learn_log)
+	AchCounts   map[string]int   `json:"ach_counts"` // [0.9.7] id ความสำเร็จ → จำนวนคนที่ได้
+	AchTotal    int              `json:"ach_total"`  // [0.9.7] จำนวนความสำเร็จทั้งหมดในเกม
 	Players     []PlayerRow      `json:"players"`
 }
 
@@ -159,6 +203,8 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 		Platforms:   map[string]int{},
 		EventFiles:  a.groupCount(ctx, "file", bson.D{}),
 		Quiz:        map[string]int64{"right": 0, "total": 0},
+		AchCounts:   map[string]int{},
+		AchTotal:    achTotal(),
 		Players:     []PlayerRow{},
 	}
 	sum.Quiz["total"] = sum.EventFiles["learn_log"]
@@ -175,18 +221,29 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 	add := func(p playerDoc) {
 		es := evStats[p.PlayerId]
 		row := PlayerRow{
-			PlayerId: p.PlayerId, UserId: p.UserId, Guest: p.Guest, Platform: es.Platform, Version: es.Version,
+			PlayerId: p.PlayerId, UserId: p.UserId, Nickname: p.Nickname, Guest: p.Guest, Dev: p.Dev, Platform: es.Platform, Version: es.Version,
+			Board: p.Board, BoardNote: p.BoardNote, Flags: []score.Flag{},
 			FirstSeen: p.FirstSeen, LastSeen: p.LastSeen, Events: es.N,
 		}
 		if s, ok := saves[p.PlayerId]; ok {
 			row.HasSave = true
 			row.Chapter, row.Day, row.PlayTime = s.Search.Chapter, s.Search.Day, s.Search.PlayTime
 			row.Money, row.Reputation, row.RankLevel, row.Ending = s.Search.Money, s.Search.Reputation, s.Search.RankLevel, s.Search.Ending
+			row.Score, row.Achievements, row.Passed, row.ThreeStars = s.Search.Score, s.Search.Achievements, s.Search.Passed, s.Search.ThreeStars
+			row.QuizRight, row.QuizTotal, row.MonthsReached = s.Search.QuizRight, s.Search.QuizTotal, s.Search.MonthsReached
+			for _, u := range s.Search.Unlocks {
+				sum.AchCounts[u.ID]++
+			}
+			if s.Search.Flags != nil {
+				row.Flags = s.Search.Flags
+			}
+			row.FlagHard = s.Search.FlagHard
 			if s.UpdateAt.After(row.LastSeen) {
 				row.LastSeen = s.UpdateAt
 			}
 		}
 		row.Idle = row.Ending == "" && !row.LastSeen.IsZero() && now.Sub(row.LastSeen) > idleAfter
+		row.OnBoard = row.HasSave && row.Nickname != "" && !row.Guest && !row.Dev && p.Consent && row.Board != "hide" && (!row.FlagHard || row.Board == "show")
 		sum.Players = append(sum.Players, row)
 	}
 	for _, p := range players {
@@ -229,6 +286,22 @@ func (a Admin) summary(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		t["play_time"] += p.PlayTime
+		t["score_sum"] += p.Score
+		if len(p.Flags) > 0 {
+			t["flagged"]++
+		}
+		if p.FlagHard {
+			t["flag_hard"]++
+		}
+		if p.Board == "hide" {
+			t["hidden"]++
+		}
+		if p.OnBoard {
+			t["on_board"]++
+		}
+		if p.Nickname != "" {
+			t["with_nickname"]++
+		}
 	}
 	writeJSON(w, http.StatusOK, sum)
 }
@@ -313,6 +386,11 @@ func (a Admin) player(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		out["save_meta"] = s["search_field"]
+		if raw, ok := s["raw"].(string); ok {
+			st := score.FromRaw([]byte(raw)) // [0.9.7] คะแนนแยกส่วน + ความสำเร็จรายใบ (วันในเกม)
+			out["score"] = st
+			out["flags"] = score.Check(st, crud.LogFactsOf(a.db.Collection("events"), ctx, id)) // ตรวจสดตอนเปิดดู (log ล่าสุด)
+		}
 	}
 	opt := options.Find().SetSort(bson.D{{Key: "timestamp", Value: -1}}).SetLimit(200)
 	if cur, err := a.db.Collection("events").Find(ctx, bson.D{{Key: "player_id", Value: id}}, opt); err == nil {
@@ -325,6 +403,46 @@ func (a Admin) player(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+// board [0.9.7] แอดมินซ่อน/แสดงผู้เล่นบนกระดานคะแนน · mode auto = ให้ระบบตัดสินจากธง
+func (a Admin) board(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	var body struct {
+		Mode string `json:"mode"`
+		Note string `json:"note"`
+	}
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&body) != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON ไม่ถูกต้อง"})
+		return
+	}
+	var set bson.D
+	switch body.Mode {
+	case "hide", "show":
+		set = bson.D{{Key: "$set", Value: bson.D{{Key: "board", Value: body.Mode}, {Key: "board_note", Value: body.Note}, {Key: "board_at", Value: time.Now()}}}}
+	case "auto":
+		set = bson.D{{Key: "$unset", Value: bson.D{{Key: "board", Value: ""}, {Key: "board_note", Value: ""}}}, {Key: "$set", Value: bson.D{{Key: "board_at", Value: time.Now()}}}}
+	default:
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "mode ต้องเป็น hide · show · auto"})
+		return
+	}
+	res, err := a.db.Collection("players").UpdateOne(ctx, bson.D{{Key: "player_id", Value: r.PathValue("id")}}, set)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	if res.MatchedCount == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "ไม่พบผู้เล่น (ต้อง /register แล้ว)"})
+		return
+	}
+	crud.InvalidateLeaderboard()
+	writeJSON(w, http.StatusOK, map[string]string{"msg": "ok", "mode": body.Mode})
+}
+
+// achTotal จำนวนความสำเร็จใน achievements.json
+func achTotal() int {
+	return len(score.KnownAchievements)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

@@ -106,7 +106,7 @@ func _ready() -> void:
 	_check(oa.state == RepairShelf.State.DONE, "ซ่อมเสร็จก่อนนัด (เครื่องผู้ใหญ่บ้าน)")
 	DayLoop.door_queue.push_front(DayLoop.pickup_entry(DayLoop.shelf.pickup(oa, oa.due)))
 	SaveGame.allow_in_tests = true
-	var backup := FileAccess.get_file_as_string(SaveGame.PATH) if SaveGame.exists() else ""
+	var backup := SaveGame.read_text() if SaveGame.exists() else ""
 	_check(SaveGame.save(), "บันทึกเกมตอนมีลูกค้ารอรับเครื่อง")
 	DayLoop.door_queue.clear()
 	SaveGame.load_into()

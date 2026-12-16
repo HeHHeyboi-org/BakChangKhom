@@ -4,28 +4,31 @@
 [ext_resource type="Theme" path="res://Assets/UI/card_theme.tres" id="card_theme_096"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nyd0s"]
-bg_color = Color(0.94, 0.84, 0.66, 0.96)
+bg_color = Color(0.99, 0.95, 0.86, 0.97)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.6, 0.42, 0.2, 1)
+border_color = Color(0.42, 0.25, 0.09, 1)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
+shadow_color = Color(0.15, 0.08, 0.02, 0.45)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="SB_rank"]
 content_margin_left = 10.0
 content_margin_right = 10.0
 content_margin_top = 1.0
 content_margin_bottom = 1.0
-bg_color = Color(0.94, 0.84, 0.66, 0.94)
+bg_color = Color(0.99, 0.95, 0.86, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.6, 0.42, 0.2, 1)
+border_color = Color(0.42, 0.25, 0.09, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
@@ -85,7 +88,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 layout_direction = 2
-theme_override_colors/font_color = Color(0.35, 0.2, 0.08, 1)
+theme_override_colors/font_color = Color(0.22, 0.12, 0.04, 1)
 theme_override_font_sizes/font_size = 21
 autowrap_mode = 0
 horizontal_alignment = 1
@@ -95,15 +98,15 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.1
-color = Color(0.6, 0.42, 0.2, 1)
+color = Color(0.42, 0.25, 0.09, 1)
 
 [node name="Date" type="Label" parent="PanelContainer/HBoxContainer" unique_id=1253106072]
 clip_contents = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
-theme_override_colors/font_color = Color(0.35, 0.2, 0.08, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.22, 0.12, 0.04, 1)
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -111,16 +114,16 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.6
-theme_override_colors/font_color = Color(0.72, 0.38, 0.06, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.58, 0.28, 0.02, 1)
+theme_override_font_sizes/font_size = 21
 text = "Money"
 horizontal_alignment = 1
 
 [node name="RankPanel" type="PanelContainer" parent="."]
 theme = ExtResource("card_theme_096")
-offset_top = 61.0
+offset_top = 63.0
 offset_right = 340.0
-offset_bottom = 85.0
+offset_bottom = 89.0
 mouse_filter = 2
 tooltip_text = "ยศช่างของขม — ได้ XP จากงานซ่อม ครบเกณฑ์แล้วเลื่อนขั้น"
 theme_override_styles/panel = SubResource("SB_rank")
@@ -131,8 +134,8 @@ theme_override_constants/separation = 10
 
 [node name="Rank" type="Label" parent="RankPanel/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.33, 0.1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.5, 0.25, 0.05, 1)
+theme_override_font_sizes/font_size = 15
 text = "ช่างมือใหม่"
 
 [node name="Bar" type="ProgressBar" parent="RankPanel/Box"]
@@ -149,8 +152,8 @@ show_percentage = false
 
 [node name="Xp" type="Label" parent="RankPanel/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.32, 0.22, 0.14, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.3, 0.18, 0.08, 1)
+theme_override_font_sizes/font_size = 15
 text = "0/500 XP"
 
 [node name="RankUp" type="PanelContainer" parent="."]

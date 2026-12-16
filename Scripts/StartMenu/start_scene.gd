@@ -41,6 +41,7 @@ func _ready() -> void:
 	_idle_bob($Grandma, 0.6)
 	($Menu/Continue_Button if $Menu/Continue_Button.visible and not $Menu/Continue_Button.disabled else $Menu/Start_Button).grab_focus.call_deferred()
 	_add_progress_button() # [0.9.6] ความก้าวหน้าของฉัน (ซ้ายของปุ่มคลิปบอร์ด)
+	_add_leaderboard_button() # [0.9.7] กระดานคะแนน (ซ้ายของปุ่มปฏิทิน)
 	# [0.9.6] หน้าเข้าเกม: ยังไม่เคยเข้า → ขึ้นทับเมนูทันที (ไม่ขึ้นในเทสต์ res://Test/) · ป้ายผู้เล่นมุมขวาบน + ปุ่มเปลี่ยน
 	_add_player_badge()
 	var cs := get_tree().current_scene
@@ -492,7 +493,7 @@ func _add_player_badge() -> void:
 		name_l.text = "👤 " + PlayerProfile.display_name()
 		badge.reset_size()
 		# แถวเดียวกับปุ่มกลมมุมขวาบน (ซ้ายของปุ่มคลิปบอร์ด) · มุมซ้ายบนชนโลโก้
-		badge.position = Vector2(1152 - 18 - 60 - 72 - 72 - 14 - badge.get_combined_minimum_size().x, 28)
+		badge.position = Vector2(1152 - 18 - 60 - 72 - 72 - 72 - 14 - badge.get_combined_minimum_size().x, 28) # [0.9.7] +ปุ่มกระดานคะแนน
 	upd.call()
 	PlayerProfile.changed.connect(upd)
 	tree_exiting.connect(func() -> void: PlayerProfile.changed.disconnect(upd))
@@ -532,6 +533,40 @@ func _add_progress_button() -> void:
 		t.add_theme_stylebox_override(st, rs)
 	t.pressed.connect(open_progress)
 	add_child(t)
+
+
+## [0.9.7] ปุ่มกลม "กระดานคะแนน" (ไอคอนดาว · ซ้ายของปุ่มปฏิทิน) → LeaderboardPage (อันดับจาก backend + ตั้งชื่อเล่น)
+func _add_leaderboard_button() -> void:
+	var t := Button.new()
+	t.name = "LeaderboardButton"
+	t.icon = load("res://Assets/UI/Icons/icon_star.png") as Texture2D
+	t.expand_icon = true
+	t.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.tooltip_text = "กระดานคะแนน"
+	t.custom_minimum_size = Vector2(60, 60)
+	t.size = Vector2(60, 60)
+	t.position = Vector2(1152 - 60 - 18 - 72 - 72 - 72, 18)
+	t.focus_mode = Control.FOCUS_NONE
+	for st in [&"normal", &"hover", &"pressed"]:
+		var rs := StyleBoxFlat.new()
+		rs.bg_color = Color(1, 0.95, 0.82) if st == &"normal" else Color(1, 0.86, 0.55)
+		rs.border_color = Color(0.45, 0.28, 0.12)
+		rs.set_border_width_all(3)
+		rs.set_corner_radius_all(30)
+		rs.set_content_margin_all(10)
+		t.add_theme_stylebox_override(st, rs)
+	t.pressed.connect(open_leaderboard)
+	add_child(t)
+
+
+func open_leaderboard() -> LeaderboardPage:
+	var old := get_node_or_null("LeaderboardPage")
+	if old:
+		old.queue_free()
+		return null
+	var lp := LeaderboardPage.new()
+	add_child(lp)
+	return lp
 
 
 func open_progress() -> ProgressPage:

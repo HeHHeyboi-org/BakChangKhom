@@ -104,7 +104,7 @@ func _ready() -> void:
 
 	# H · เซฟ/โหลด ของขวัญ + ทางแยก
 	SaveGame.allow_in_tests = true
-	var backup := FileAccess.get_file_as_string(SaveGame.PATH) if SaveGame.exists() else ""
+	var backup := SaveGame.read_text() if SaveGame.exists() else ""
 	_check(SaveGame.save(), "เซฟได้")
 	var gifts := gs.gifts_received.duplicate()
 	gs.reset()

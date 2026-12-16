@@ -6,6 +6,8 @@ extends Node
 ## - เก็บใน user://player.cfg · SERVER_URL ว่าง = ยังไม่ส่งอะไรออกนอกเครื่อง (ใส่หลังขึ้นโฮสต์ https แล้ว)
 
 signal changed
+## [0.9.7] ผลการตั้งชื่อเล่นกับ backend · ok = บันทึกแล้ว · msg = ข้อความบอกผู้เล่น (ชื่อซ้ำ ฯลฯ)
+signal nickname_done(ok: bool, msg: String)
 
 const PATH := "user://player.cfg"
 ## URL ของ backend (ไม่มี / ท้าย) เช่น "https://bck-xxxx.onrender.com" · ว่าง = ปิดการส่ง · เครื่องทีมตั้งชั่วคราวได้ด้วย env BCK_SERVER
@@ -15,6 +17,9 @@ const ID_MAX := 20
 const CODE_PREFIX := "BCK-"
 const CODE_LEN := 5
 const CODE_CHARS := "23456789ABCDEFGHJKMNPQRSTUVWXYZ" ## ไม่มี 0 O 1 I L (อ่าน/จดผิดง่าย)
+## [0.9.7] ชื่อเล่นบนกระดานคะแนน · ตรงกับ backend crud/players.go nicknameMin/Max + CleanNickname
+const NICK_MIN := 2
+const NICK_MAX := 16
 
 var user_id := ""
 var player_id := ""
@@ -31,8 +36,15 @@ const DEV_HASHES := {
 var dev_hash := "" ## แฮชรหัสนักพัฒนาที่ปลดล็อกบนเครื่องนี้ ("" = ไม่ใช่ dev)
 var registered := false ## backend ตอบรับ /register แล้ว (ส่งครั้งเดียวต่อ player_id)
 var generated := false ## user_id นี้เกมสุ่มให้ (สมัครใหม่) → ถ้า backend บอกว่ารหัสซ้ำ (409) สุ่มใหม่ได้
+var nickname := "" ## [0.9.7] ชื่อบนกระดานคะแนน ("" = ไม่ขึ้นกระดาน) · ผู้เยี่ยมชมตั้งไม่ได้
+var nickname_synced := true ## ส่งชื่อเล่นล่าสุดถึง backend แล้ว (false = ส่งใหม่หลัง /register สำเร็จ)
+var _nick_http: HTTPRequest
+var _nick_retry := false ## ได้ 404 แล้วลงทะเบียนใหม่ไปแล้ว 1 รอบ (กันวนไม่จบกับเซิร์ฟเวอร์รุ่นเก่าที่ไม่มี /nickname)
+var _nick_prev := "" ## ชื่อที่ backend มีอยู่ก่อนเปลี่ยน (ชื่อใหม่ซ้ำ 409 → กลับไปใช้ชื่อนี้)
+var _nick_re := RegEx.create_from_string("^[\\p{L}\\p{M}\\p{N} _.\\-]+$")
 var _known := { } ## user_id → player_id ที่เคยใช้บนเครื่องนี้
 var _http: HTTPRequest
+var _reg_for := "" ## [0.9.7] player_id ที่ส่ง /register ไป (คำตอบมาถึงหลังเปลี่ยนผู้เล่น = ทิ้ง ไม่ให้ไปทับคนใหม่)
 var _id_re := RegEx.create_from_string("^[\\p{L}\\p{M}\\p{N}_.\\-]+$")
 
 
@@ -144,6 +156,8 @@ func _set_user(uid: String, is_guest: bool, agree: bool, is_new: bool) -> void:
 	user_id = uid
 	guest = is_guest
 	if not same:
+		nickname = "" # [0.9.7] ชื่อเล่นเป็นของคนเดิม (คนใหม่ตั้งเองในหน้ากระดาน)
+		nickname_synced = true
 		player_id = String(_known.get(uid, ""))
 		if player_id == "":
 			player_id = new_uuid()
@@ -162,6 +176,8 @@ func _set_user(uid: String, is_guest: bool, agree: bool, is_new: bool) -> void:
 
 ## ล้างผู้เล่นปัจจุบัน (ใช้ในเทสต์) · ไม่ลบรายชื่อที่เคยใช้
 func clear() -> void:
+	nickname = ""
+	nickname_synced = true
 	user_id = ""
 	player_id = ""
 	guest = false
@@ -184,6 +200,8 @@ func load_profile() -> void:
 	generated = bool(c.get_value("player", "generated", false))
 	dev_hash = String(c.get_value("player", "dev", ""))
 	_known = c.get_value("player", "known", { })
+	nickname = String(c.get_value("player", "nickname", ""))
+	nickname_synced = bool(c.get_value("player", "nickname_synced", true))
 
 
 func save_profile() -> void:
@@ -196,6 +214,8 @@ func save_profile() -> void:
 	c.set_value("player", "generated", generated)
 	c.set_value("player", "dev", dev_hash)
 	c.set_value("player", "known", _known)
+	c.set_value("player", "nickname", nickname)
+	c.set_value("player", "nickname_synced", nickname_synced)
 	c.save(PATH)
 
 
@@ -252,6 +272,7 @@ func register() -> void:
 	_http.timeout = 20.0
 	add_child(_http)
 	_http.request_completed.connect(_on_register_done)
+	_reg_for = player_id
 	var err := _http.request(server_url() + "/register", ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(register_body()))
 	if err != OK:
 		_drop_http()
@@ -262,6 +283,9 @@ func register() -> void:
 ## 409 = generated และ user_id ซ้ำ → สุ่มรหัสใหม่
 func _on_register_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_drop_http()
+	if _reg_for != player_id: # [0.9.7] เปลี่ยนผู้เล่นระหว่างรอ → คำตอบนี้เป็นของคนก่อน · ลงทะเบียนคนปัจจุบันใหม่
+		register.call_deferred()
+		return
 	if result != HTTPRequest.RESULT_SUCCESS:
 		return
 	if code == 409 and generated: # รหัสที่สุ่มให้ชนกับคนอื่น → สุ่มใหม่ (player_id เดิม) แล้วส่งอีกรอบ
@@ -283,9 +307,116 @@ func _on_register_done(result: int, code: int, _headers: PackedStringArray, body
 		var ol = get_node_or_null(^"/root/OnlineLog")
 		if ol:
 			ol.flush.call_deferred() # [0.9.6] ลงทะเบียนเสร็จ → ส่งคิวที่ค้าง
+		if not nickname_synced:
+			sync_nickname.call_deferred() # [0.9.7] ตั้งชื่อเล่นไว้ตอนยังไม่ได้ลงทะเบียน → ส่งตอนนี้
 
 
 func _drop_http() -> void:
 	if _http:
 		_http.queue_free()
 		_http = null
+
+
+# ---------------------------------------------------------------- [0.9.7] ชื่อเล่น (กระดานคะแนน)
+
+
+## ตัดช่องว่างหัวท้าย · ช่องว่างติดกันเหลือ 1 (เหมือน backend CleanNickname)
+static func clean_nickname(raw: String) -> String:
+	var parts := raw.strip_edges().split(" ", false)
+	return " ".join(parts)
+
+
+## ตรวจชื่อเล่น · "" = ใช้ได้ · ไม่งั้นคืนข้อความบอกผู้เล่น
+func check_nickname(raw: String) -> String:
+	var s := clean_nickname(raw)
+	if s.length() < NICK_MIN:
+		return "พิมพ์อย่างน้อย %d ตัวอักษร" % NICK_MIN
+	if s.length() > NICK_MAX:
+		return "ยาวได้ไม่เกิน %d ตัวอักษร" % NICK_MAX
+	if _nick_re.search(s) == null:
+		return "ใช้ได้แค่ตัวอักษร ตัวเลข ช่องว่าง และ _ - ."
+	return ""
+
+
+## ขึ้นกระดานได้ไหม · "" = ได้ · ไม่งั้นคืนเหตุผล
+func leaderboard_block() -> String:
+	if not has_profile():
+		return "ยังไม่ได้เข้าเกม"
+	if guest:
+		return "ผู้เยี่ยมชมไม่ขึ้นกระดานคะแนน · กด \"เปลี่ยน\" แล้วสมัครผู้เล่นเพื่อร่วมจัดอันดับ"
+	if not consent:
+		return "ปิดการส่งข้อมูลการเล่นอยู่ จึงไม่ขึ้นกระดานคะแนน"
+	if dev_name() != "":
+		return "เครื่องนักพัฒนาไม่ขึ้นกระดานคะแนน"
+	return ""
+
+
+## ตั้งชื่อเล่น ("" = เอาออกจากกระดาน) · คืนข้อความผิด ("" = รับแล้ว กำลังส่ง) · ผลจริงมาทาง nickname_done
+func set_nickname(raw: String) -> String:
+	var s := clean_nickname(raw)
+	if s != "":
+		var bad := check_nickname(s)
+		if bad != "":
+			return bad
+	if guest:
+		return "ผู้เยี่ยมชมตั้งชื่อเล่นไม่ได้"
+	if nickname_synced:
+		_nick_prev = nickname
+	nickname = s
+	nickname_synced = false
+	save_profile()
+	changed.emit()
+	sync_nickname()
+	return ""
+
+
+## ส่งชื่อเล่นไป backend · ยังไม่ได้ลงทะเบียน = รอส่งหลัง /register สำเร็จ
+func sync_nickname() -> void:
+	if nickname_synced or guest or not consent or server_url() == "" or _nick_http != null:
+		if server_url() == "" and not nickname_synced:
+			nickname_done.emit(false, "ยังไม่ได้ต่อเซิร์ฟเวอร์ · บันทึกชื่อไว้ในเครื่องก่อน")
+		return
+	if not registered:
+		register()
+		return
+	_nick_http = HTTPRequest.new()
+	_nick_http.timeout = 20.0
+	add_child(_nick_http)
+	_nick_http.request_completed.connect(_on_nickname_done)
+	var err := _nick_http.request(server_url() + "/nickname/" + player_id, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify({ "nickname": nickname }))
+	if err != OK:
+		_nick_http.queue_free()
+		_nick_http = null
+		nickname_done.emit(false, "ส่งชื่อไม่สำเร็จ ลองใหม่อีกครั้ง")
+
+
+## 200 = บันทึกแล้ว · 409 = มีคนใช้ชื่อนี้แล้ว · 404 = backend ยังไม่รู้จักผู้เล่น → ลงทะเบียนใหม่แล้วส่งอีกรอบ
+func _on_nickname_done(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+	_nick_http.queue_free()
+	_nick_http = null
+	if result != HTTPRequest.RESULT_SUCCESS:
+		nickname_done.emit(false, "ต่อเซิร์ฟเวอร์ไม่ได้ · จะลองส่งชื่อใหม่ครั้งหน้า")
+		return
+	match code:
+		200:
+			_nick_retry = false
+			nickname_synced = true
+			save_profile()
+			nickname_done.emit(true, "บันทึกชื่อเล่นแล้ว" if nickname != "" else "เอาชื่อออกจากกระดานแล้ว")
+		409:
+			nickname = _nick_prev
+			nickname_synced = true
+			save_profile()
+			changed.emit()
+			nickname_done.emit(false, "มีคนใช้ชื่อนี้แล้ว ลองชื่ออื่น")
+		404:
+			if _nick_retry: # ลงทะเบียนใหม่แล้วยัง 404 = เซิร์ฟเวอร์ยังไม่มี /nickname → หยุด ส่งใหม่ตอนเปิดเกมครั้งหน้า
+				_nick_retry = false
+				nickname_done.emit(false, "เซิร์ฟเวอร์ยังไม่รองรับชื่อเล่น · บันทึกไว้ในเครื่องก่อน")
+				return
+			_nick_retry = true
+			registered = false
+			save_profile()
+			register()
+		_:
+			nickname_done.emit(false, "ตั้งชื่อไม่สำเร็จ (รหัส %d)" % code)

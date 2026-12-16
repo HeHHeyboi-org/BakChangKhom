@@ -115,7 +115,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	if dateText:
-		dateText.add_theme_font_size_override("font_size", 14) # [10 ต.ค.] ย่อ HUD
+		dateText.add_theme_font_size_override("font_size", 16) # [0.9.7] ใหญ่ขึ้นให้อ่านง่าย (เดิม 14)
 	set_shift(1)
 
 # ---------------------------------------------------------------- ปฏิทิน
@@ -458,16 +458,16 @@ func updateTime() -> void:
 func _update_turns() -> void:
 	var br := in_break()
 	var n := turns_left()
-	var col := Color(0.35, 0.2, 0.08) # [0.9.6] HUD พื้นครีม
+	var col := Color(0.22, 0.12, 0.04) # [0.9.7] เข้มขึ้นบนพื้นครีม
 	var txt := turns_text(n)
 	if br != &"":
-		col = Color(0.15, 0.5, 0.2)
+		col = Color(0.1, 0.42, 0.14)
 		txt = "พักเที่ยง" if br == &"lunch" else "พักบ่าย"
 	elif current_minute >= CLOSE:
 		col = Color(0.75, 0.15, 0.1)
 		txt = "ล่วงเวลา" if current_minute > CLOSE else "ปิดร้าน"
 	elif n <= 4:
-		col = Color(0.82, 0.4, 0.05)
+		col = Color(0.66, 0.3, 0.02)
 	timeText.add_theme_color_override("font_color", col)
 	timeText.text = txt
 	# [0.2.5] "จันทร์ 4 ม.ค." / "บทที่ 1 · มกราคม · วันที่ 1/4" (1 บท = 1 เดือน เปิดร้าน 4 วัน)

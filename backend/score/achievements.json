@@ -1,0 +1,284 @@
+[
+ {
+  "id": "A01",
+  "title": "งานแรกของร้าน",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A02",
+  "title": "ครบเครื่อง",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A03",
+  "title": "เซียนแรม",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A04",
+  "title": "เซียนเมนบอร์ด",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A05",
+  "title": "เซียนการ์ดจอ",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A06",
+  "title": "เซียนสายหน้าเคส",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A07",
+  "title": "เซียนไบออส",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A08",
+  "title": "นักสืบอาการ",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A09",
+  "title": "เจอมาหมดแล้ว",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A10",
+  "title": "ดูก่อนลงมือ",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A11",
+  "title": "ปลอดภัยไว้ก่อน",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A12",
+  "title": "ไม่ง้อคำใบ้",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "A13",
+  "title": "ช่างมือโปร",
+  "category": "ซ่อมฮาร์ดแวร์",
+  "hidden": false
+ },
+ {
+  "id": "B01",
+  "title": "เดือนแรกรอด",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B02",
+  "title": "ครบปี",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B03",
+  "title": "เกินเป้า",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B04",
+  "title": "จ่ายตรงเวลา",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B05",
+  "title": "เลิกงานตรงเวลา",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B06",
+  "title": "ลงทุนเป็น",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B07",
+  "title": "นักช้อปตาไว",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "B08",
+  "title": "ช้อปเป็น",
+  "category": "ร้านและการเงิน",
+  "hidden": false
+ },
+ {
+  "id": "C01",
+  "title": "ขวัญใจหมู่บ้าน",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "C02",
+  "title": "ที่ปรึกษาประจำหมู่บ้าน",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "C03",
+  "title": "นัดแล้วมา",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "C04",
+  "title": "ซื่อตรง",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "D01",
+  "title": "ฝ่าพายุ",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "D02",
+  "title": "บูธงานบุญ",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "D03",
+  "title": "แชมป์อำเภอ",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "D04",
+  "title": "ไม่โดนหลอก",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "D05",
+  "title": "ห้องคอมโรงเรียน",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "D06",
+  "title": "ครูคอมประจำศาลา",
+  "category": "อีเวนต์ในหมู่บ้าน",
+  "hidden": false
+ },
+ {
+  "id": "E01",
+  "title": "ร้านของหมู่บ้าน",
+  "category": "เรื่องราวและฉากจบ",
+  "hidden": false
+ },
+ {
+  "id": "E02",
+  "title": "ทำงานโลกกว้างจากบ้านเกิด",
+  "category": "เรื่องราวและฉากจบ",
+  "hidden": false
+ },
+ {
+  "id": "E03",
+  "title": "ส่งต่อร้านให้คนที่สอน",
+  "category": "เรื่องราวและฉากจบ",
+  "hidden": false
+ },
+ {
+  "id": "E04",
+  "title": "ลองใหม่อีกครั้ง",
+  "category": "เรื่องราวและฉากจบ",
+  "hidden": true
+ },
+ {
+  "id": "H01",
+  "title": "ขนมจากใจ",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": true
+ },
+ {
+  "id": "H02",
+  "title": "ไม่เคยล่วงเวลา",
+  "category": "ร้านและการเงิน",
+  "hidden": true
+ },
+ {
+  "id": "H03",
+  "title": "ร้านไม่เคยติดเหลือง",
+  "category": "ร้านและการเงิน",
+  "hidden": true
+ },
+ {
+  "id": "R01",
+  "title": "เพื่อนบ้านคนแรก",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R02",
+  "title": "ร้านของหมู่บ้าน",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R03",
+  "title": "ขาประจำ",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R04",
+  "title": "พี่ขมของน้อง ๆ",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R05",
+  "title": "ใจกลาง",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R06",
+  "title": "ฟังทุกเรื่อง",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R07",
+  "title": "คนแนะนำคน",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R08",
+  "title": "ของขวัญเต็มร้าน",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ },
+ {
+  "id": "R09",
+  "title": "ที่ปรึกษาชมรม",
+  "category": "ลูกค้าและชุมชน",
+  "hidden": false
+ }
+]

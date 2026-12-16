@@ -84,6 +84,11 @@ func _ready() -> void:
 	_check(FileAccess.get_file_as_string("user://playlog/login.csv").contains("S01"), "บันทึก login.csv")
 	# backend ตอบ 200 + player_id เดิมของรหัสนี้ (เข้าจากเครื่องอื่น) → ใช้ตาม
 	var other := PlayerProfile.new_uuid()
+	# [0.9.7] คำตอบของคนก่อน (เปลี่ยนผู้เล่นระหว่างรอ) → ทิ้ง ไม่ทับ player_id คนปัจจุบัน
+	PlayerProfile._reg_for = PlayerProfile.new_uuid()
+	PlayerProfile._on_register_done(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), JSON.stringify({ "msg": "ok", "player_id": other }).to_utf8_buffer())
+	_check(PlayerProfile.player_id == pid and not PlayerProfile.registered, "คำตอบ /register ของผู้เล่นก่อนหน้า → ไม่เอามาใช้กับคนปัจจุบัน")
+	PlayerProfile._reg_for = PlayerProfile.player_id # จำลองว่าส่ง /register ของคนนี้ไป
 	PlayerProfile._on_register_done(HTTPRequest.RESULT_SUCCESS, 200, PackedStringArray(), JSON.stringify({ "msg": "ok", "player_id": other }).to_utf8_buffer())
 	_check(PlayerProfile.player_id == other and PlayerProfile.registered, "backend ตอบ player_id เดิมของรหัสนี้ → เกมใช้ตาม (คนเดียวกันทุกเครื่อง)")
 	pid = other
@@ -91,6 +96,7 @@ func _ready() -> void:
 	PlayerProfile.registered = false
 	PlayerProfile.register_new(true)
 	var gen := PlayerProfile.user_id
+	PlayerProfile._reg_for = PlayerProfile.player_id
 	PlayerProfile._on_register_done(HTTPRequest.RESULT_SUCCESS, 409, PackedStringArray(), PackedByteArray())
 	_check(PlayerProfile.user_id != gen and PlayerProfile.user_id.begins_with("BCK-") and not PlayerProfile.registered, "รหัสที่สุ่มชนกับคนอื่น (409) → สุ่มใหม่")
 	PlayerProfile.login("S01", true)

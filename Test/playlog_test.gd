@@ -85,7 +85,7 @@ func _ready() -> void:
 	gs.playtime_sec = 0.0
 	SaveGame.load_into()
 	_check(int(gs.playtime_sec) == 777, "โหลด v10 ได้เวลาเล่น")
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.PATH))
+	var d: Dictionary = JSON.parse_string(SaveGame.read_text())
 	d["version"] = 9
 	(d.game as Dictionary).erase("playtime_sec")
 	(d.game as Dictionary).erase("city") # [0.9.5] v11

@@ -47,7 +47,12 @@ func (e EventCRUD) Register(router *handler.Router) {
 		},
 		Options: options.Index().SetName("file_index"),
 	}
-	names, err := e.event_coll.Indexes().CreateMany(e.ctx, []mongo.IndexModel{event_index, file_index})
+	// [0.9.7] ตรวจโกงตอนรับเซฟนับ log ของผู้เล่นทีละไฟล์ (day_end · achievements · learn_log) → index (player_id, file)
+	player_file_index := mongo.IndexModel{
+		Keys:    bson.D{{Key: "player_id", Value: 1}, {Key: "file", Value: 1}},
+		Options: options.Index().SetName("player_file_index"),
+	}
+	names, err := e.event_coll.Indexes().CreateMany(e.ctx, []mongo.IndexModel{event_index, file_index, player_file_index})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		panic("Register Error")

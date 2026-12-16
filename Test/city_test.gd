@@ -158,14 +158,14 @@ func _ready() -> void:
 
 	# J · เซฟ v11
 	SaveGame.allow_in_tests = true
-	var backup := FileAccess.get_file_as_string(SaveGame.PATH) if FileAccess.file_exists(SaveGame.PATH) else ""
+	var backup := SaveGame.read_text() if FileAccess.file_exists(SaveGame.PATH) else ""
 	var snap: Dictionary = gs.city.duplicate(true)
 	_check(SaveGame.save(), "เซฟได้")
 	gs.reset()
 	_check(int(gs.city.visits) == 0, "reset ล้างเมือง")
 	SaveGame.load_into()
 	_check(int(gs.city.visits) == 2 and (gs.city.months as Array).has(11) and (gs.city.months as Array).has(12) and int(gs.city.office_right) == int(snap.office_right) and bool(gs.city.met_cowork), "โหลด → เมืองกลับมาครบ (เดือนเป็น int)")
-	_check(SaveGame.VERSION == 11, "เซฟ VERSION 11")
+	_check(SaveGame.VERSION >= 11, "เซฟ VERSION 11 ขึ้นไป (เมือง · 0.9.7 = 12 เข้ารหัส)")
 	if backup != "":
 		var f := FileAccess.open(SaveGame.PATH, FileAccess.WRITE)
 		f.store_string(backup)

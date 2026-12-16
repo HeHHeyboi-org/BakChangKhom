@@ -200,7 +200,10 @@ func export_zip(dest_dir := "") -> Dictionary:
 	var n := 0
 	for e in collect():
 		z.start_file(String(e[0]))
-		z.write_file(FileAccess.get_file_as_bytes(String(e[1])))
+		if String(e[1]) == SaveGame.PATH: # [0.9.7] เซฟเข้ารหัส → ใส่ zip เป็น JSON ให้ทีมอ่านได้
+			z.write_file(SaveGame.read_text().to_utf8_buffer())
+		else:
+			z.write_file(FileAccess.get_file_as_bytes(String(e[1])))
 		z.close_file()
 		n += 1
 	z.start_file("info.txt")
