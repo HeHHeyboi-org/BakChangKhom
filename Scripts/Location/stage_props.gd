@@ -406,6 +406,10 @@ func _guest_name() -> String:
 	var dl := get_node_or_null(^"/root/DayLoop")
 	if dl == null or not dl.has_method(&"door_front") or not _shop_open(dl):
 		return ""
+	# [0.9.8 i · ผู้ใช้ 17 ธ.ค.] งานเนื้อเรื่อง (forced) มาก่อนคิวหน้าร้าน — คนที่ยืนหน้าเคาน์เตอร์ต้องเป็นลูกค้าของงานนั้น
+	var fc = dl.get(&"forced_case")
+	if fc is CustomerCase and Global.hasCharacter((fc as CustomerCase).customer):
+		return (fc as CustomerCase).customer
 	var j: Dictionary = dl.door_front()
 	if j.is_empty() or bool(j.get("phone", false)) or not j.has("case"):
 		return ""

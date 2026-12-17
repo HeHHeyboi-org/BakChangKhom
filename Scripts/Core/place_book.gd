@@ -82,8 +82,11 @@ static func place_of(n: CustomerNPC, minute: int, month: int, chapter: int) -> i
 	var dl = Engine.get_main_loop().root.get_node_or_null(^"DayLoop") if Engine.get_main_loop() else null
 	var shop_on: bool = dl != null and (not dl.has_method(&"_loop_active") or dl._loop_active())
 	# [0.9.8 i · ผู้ใช้ 17 ธ.ค. "อยากให้อยู่จริง ๆ"] ระหว่างเควสต์หลัก (บทสอน) ร้านยังไม่มีลูกค้า · คิวหน้าร้าน: คนแรกยืนในร้าน (StageProps) · ที่เหลือรอหน้าบ้าน
+	var fc = dl.get(&"forced_case") if dl else null
+	if shop_on and fc is CustomerCase and (fc as CustomerCase).customer == n.char_key:
+		return SceneRouter.ROOM # งานเนื้อเรื่องวันนี้ ยืนในร้าน
 	if shop_on and dl.get(&"door_queue") != null:
-		var pos := 0
+		var pos := 1 if fc is CustomerCase else 0 # มีงานเนื้อเรื่องอยู่ = คิวหน้าร้านรอข้างนอกทั้งหมด
 		for j in dl.door_queue:
 			if not j.has("case") or bool(j.get("phone", false)):
 				continue
